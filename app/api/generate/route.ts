@@ -34,15 +34,17 @@ export async function POST(request: Request) {
     ].join("\n");
 
     const endpoint = useGemini
-      ? `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-2.5-flash"}:generateContent?key=${apiKey}`
+      ? "https://generativelanguage.googleapis.com/v1beta/interactions"
       : useGroq
         ? "https://api.groq.com/openai/v1/chat/completions"
         : "https://api.openai.com/v1/responses";
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: useGemini ? { "Content-Type": "application/json" } : { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+      headers: useGemini
+        ? { "Content-Type": "application/json", "x-goog-api-key": apiKey }
+        : { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
       body: useGemini
-        ? JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.7 } })
+        ? JSON.stringify({ model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", input: prompt })
         : useGroq
           ? JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-20b", messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" }, temperature: 0.7 })
           : JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", input: prompt, text: { format: { type: "json_object" } } })
@@ -53,7 +55,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: message }, { status: response.status });
     }
     const outputText = useGemini
-      ? data.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("")
+      ? data.steps?.filter((step: any) => step.type === "model_output").flatMap((step: any) => step.content || []).map((part: any) => part.text || "").join("")
       : useGroq
         ? data.choices?.[0]?.message?.content
         : data.output?.flatMap((item: any) => item.content || []).find((part: any) => part.type === "output_text")?.text;
