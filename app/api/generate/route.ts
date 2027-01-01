@@ -49,7 +49,11 @@ export async function POST(request: Request) {
           ? JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-20b", messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" }, temperature: 0.7 })
           : JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", input: prompt, text: { format: { type: "json_object" } } })
     });
-    const data = await response.json();
+    const rawResponse = await response.text();
+    let data: any;
+    try { data = JSON.parse(rawResponse); } catch {
+      return NextResponse.json({ error: "Layanan AI mengirim balasan yang tidak terbaca. Coba lagi beberapa saat." }, { status: 502 });
+    }
     if (!response.ok) {
       const message = data?.error?.message || "Permintaan AI gagal. Periksa API key dan billing.";
       return NextResponse.json({ error: message }, { status: response.status });
@@ -60,10 +64,26 @@ export async function POST(request: Request) {
         ? data.choices?.[0]?.message?.content
         : data.output?.flatMap((item: any) => item.content || []).find((part: any) => part.type === "output_text")?.text;
     if (!outputText) return NextResponse.json({ error: "AI tidak mengembalikan hasil teks." }, { status: 502 });
-    const parsed = JSON.parse(outputText);
+    const cleanedText = String(outputText).trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "");
+    let parsed: any;
+    try {
+      parsed = JSON.parse(cleanedText);
+    } catch {
+      const start = cleanedText.indexOf("{");
+      const end = cleanedText.lastIndexOf("}");
+      if (start < 0 || end <= start) {
+        return NextResponse.json({ error: "Format jawaban AI belum sesuai. Tekan coba lagi." }, { status: 502 });
+      }
+      try { parsed = JSON.parse(cleanedText.slice(start, end + 1)); }
+      catch { return NextResponse.json({ error: "Jawaban AI belum berbentuk JSON yang valid. Coba lagi." }, { status: 502 }); }
+    }
     if (!Array.isArray(parsed.videos) || parsed.videos.length !== 3) return NextResponse.json({ error: "Hasil AI tidak berisi tepat 3 video. Coba lagi." }, { status: 502 });
     return NextResponse.json(parsed);
-  } catch {
-    return NextResponse.json({ error: "Terjadi kesalahan saat membuat konten. Coba lagi." }, { status: 500 });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Kesalahan tidak diketahui";
+    console.error("[AI Money Factory] generate failed:", detail);
+    return NextResponse.json({ error: "Koneksi ke layanan AI terputus atau balasan gagal diproses. Coba lagi. Detail: " + detail.slice(0, 180) }, { status: 502 });
   }
 }
