@@ -23,7 +23,7 @@ export default function Home() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false);\n  const [renderingId, setRenderingId] = useState<string | null>(null);
   const [tab, setTab] = useState<"buat" | "antrean">("buat");
 
   useEffect(() => {
@@ -94,6 +94,78 @@ export default function Home() {
     };
     reader.readAsText(file);
   }
+  async function createAnimation(v: Video) {
+    if (typeof MediaRecorder === "undefined") {
+      alert("Browser ini belum mendukung pembuatan video. Coba Chrome versi terbaru.");
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = 720; canvas.height = 1280;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { alert("Canvas tidak tersedia di browser ini."); return; }
+    const scenes = (v.scenes.length ? v.scenes : [v.hook, v.narration]).filter(Boolean).slice(0, 6);
+    const slides = scenes.length ? scenes : [v.title];
+    const duration = 3500;
+    const total = slides.length * duration;
+    const stream = canvas.captureStream(24);
+    const mime = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+    if (!mime) { alert("Format rekaman video tidak didukung browser ini."); return; }
+    const recorder = new MediaRecorder(stream, { mimeType: mime });
+    const chunks: BlobPart[] = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = v.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 45) + "-animasi.webm";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      stream.getTracks().forEach(t => t.stop());
+      setRenderingId(null);
+      alert("Video animasi selesai dibuat dan diunduh. Format WebM, tanpa suara.");
+    };
+    setRenderingId(v.id);
+    recorder.start();
+    const start = performance.now();
+    const wrap = (text: string, max: number) => {
+      const words = text.split(/\\s+/); const lines: string[] = []; let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > max && line) { lines.push(line); line = word; } else line = test;
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, 5);
+    };
+    const draw = (now: number) => {
+      const elapsed = now - start;
+      const index = Math.min(slides.length - 1, Math.floor(elapsed / duration));
+      const progress = (elapsed % duration) / duration;
+      const scene = slides[index];
+      const gradient = ctx.createLinearGradient(0, 0, 720, 1280);
+      gradient.addColorStop(0, "#111a32"); gradient.addColorStop(1, "#382a19");
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 720, 1280);
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = "#f5bd4f";
+      ctx.beginPath(); ctx.arc(590 - progress * 110, 240, 150 + progress * 35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(90 + progress * 100, 1050, 100, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#f5bd4f"; ctx.font = "bold 25px Arial"; ctx.fillText("AI MONEY FACTORY", 54, 90);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px Arial";
+      wrap(v.title, 610).forEach((line, i) => ctx.fillText(line, 54, 210 + i * 54));
+      ctx.fillStyle = "#f5bd4f"; ctx.font = "bold 24px Arial";
+      ctx.fillText("ADEGAN " + (index + 1) + " / " + slides.length, 54, 470);
+      ctx.fillStyle = "#f5f5f5"; ctx.font = "32px Arial";
+      wrap(scene, 600).forEach((line, i) => ctx.fillText(line, 54, 550 + i * 48));
+      ctx.fillStyle = "#d5d9e5"; ctx.font = "22px Arial";
+      const subtitle = v.narration.split(/(?<=[.!?])\\s+/).filter(Boolean);
+      const current = subtitle[Math.min(subtitle.length - 1, Math.floor(elapsed / total * subtitle.length))] || v.hook;
+      wrap(current, 600).forEach((line, i) => ctx.fillText(line, 54, 1000 + i * 34));
+      ctx.fillStyle = "#f5bd4f"; ctx.fillRect(54, 1185, 612 * (elapsed / total), 8);
+      if (elapsed < total) requestAnimationFrame(draw); else recorder.stop();
+    };
+    requestAnimationFrame(draw);
+  }
+
   function packageText(v: Video) {
     return [v.title, "HOOK: " + v.hook, "NARASI:\n" + v.narration, "DIALOG: " + (v.dialogue || "-"),
       "ADEGAN:\n" + v.scenes.map((s, i) => (i + 1) + ". " + s).join("\n"),
@@ -134,10 +206,10 @@ export default function Home() {
           <div className="field"><label>Status produksi</label><select value={v.status} onChange={e=>update(v.id,{status:e.target.value as Video["status"]})}><option>Draft</option><option>Siap diedit</option><option>Sedang diedit</option><option>Selesai</option></select></div>
           <div className="field"><label>Persetujuan</label><select value={v.approval} onChange={e=>update(v.id,{approval:e.target.value as Video["approval"]})}><option>Menunggu</option><option>Disetujui</option><option>Revisi</option></select></div>
         </div>
-        <div className="actions"><button className="copy" onClick={()=>copy(packageText(v))}>Salin seluruh paket</button><button className="copy delete" onClick={()=>{if(confirm("Hapus video ini?"))setVideos(old=>old.filter(x=>x.id!==v.id));}}>Hapus</button></div>
+        <div className="actions"><button className="copy" onClick={()=>copy(packageText(v))}>Salin seluruh paket</button>{v.approval==="Disetujui" && <button className="copy" disabled={renderingId!==null} onClick={()=>createAnimation(v)}>{renderingId===v.id?"Sedang membuat video...":"🎬 Buat animasi gratis"}</button>}<button className="copy delete" onClick={()=>{if(confirm("Hapus video ini?"))setVideos(old=>old.filter(x=>x.id!==v.id));}}>Hapus</button></div>
         <div className="approval">{v.approval==="Disetujui"?"✓ Disetujui oleh Anda":v.approval==="Revisi"?"↻ Perlu revisi":"◉ Menunggu persetujuan Anda"}</div>
       </article>)}
     </section>}
-    <footer className="foot">AI Money Factory · Data antrean tersimpan di browser perangkat ini. Ekspor backup secara berkala. Persetujuan internal tidak otomatis mengunggah video.</footer>
+    <footer className="foot">AI Money Factory · Data antrean tersimpan di browser perangkat ini. Ekspor backup secara berkala. Persetujuan internal tidak otomatis mengunggah video. Animasi gratis dibuat di browser sebagai WebM tanpa suara.</footer>
   </main>;
 }
