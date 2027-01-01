@@ -23,7 +23,8 @@ export default function Home() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);\n  const [renderingId, setRenderingId] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [renderingId, setRenderingId] = useState<string | null>(null);
   const [tab, setTab] = useState<"buat" | "antrean">("buat");
 
   useEffect(() => {
@@ -128,7 +129,7 @@ export default function Home() {
     recorder.start();
     const start = performance.now();
     const wrap = (text: string, max: number) => {
-      const words = text.split(/\\s+/); const lines: string[] = []; let line = "";
+      const words = text.split(/\s+/); const lines: string[] = []; let line = "";
       for (const word of words) {
         const test = line ? line + " " + word : word;
         if (ctx.measureText(test).width > max && line) { lines.push(line); line = word; } else line = test;
@@ -157,7 +158,7 @@ export default function Home() {
       ctx.fillStyle = "#f5f5f5"; ctx.font = "32px Arial";
       wrap(scene, 600).forEach((line, i) => ctx.fillText(line, 54, 550 + i * 48));
       ctx.fillStyle = "#d5d9e5"; ctx.font = "22px Arial";
-      const subtitle = v.narration.split(/(?<=[.!?])\\s+/).filter(Boolean);
+      const subtitle = v.narration.split(/(?<=[.!?])\s+/).filter(Boolean);
       const current = subtitle[Math.min(subtitle.length - 1, Math.floor(elapsed / total * subtitle.length))] || v.hook;
       wrap(current, 600).forEach((line, i) => ctx.fillText(line, 54, 1000 + i * 34));
       ctx.fillStyle = "#f5bd4f"; ctx.fillRect(54, 1185, 612 * (elapsed / total), 8);
