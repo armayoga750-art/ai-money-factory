@@ -65,13 +65,13 @@ export async function POST(request: Request) {
       "Jawab ringkas namun tuntas dalam bahasa Indonesia. Periksa konsistensi dan kualitas hasil sebelum mengirim.",
       "Riwayat: "+JSON.stringify(history),
       "Perintah: "+message,
-      "Kembalikan JSON valid saja: {\"module\":[\"nama modul\"],\"task_type\":\"jenis tugas\",\"result\":\"hasil utama\",\"quality_check\":\"pemeriksaan kualitas\",\"needs_external_integration\":false,\"missing_integrations\":[],\"requires_approval\":false,\"next_step\":\"langkah berikutnya\"}"
+        'Kembalikan JSON valid saja: {"module":["nama modul"],"task_type":"jenis tugas","result":"hasil gabungan","quality_check":"evaluasi dan konsistensi","needs_external_integration":false,"missing_integrations":[],"requires_approval":false,"next_step":"langkah berikutnya"}'
     ].join("\n");
     // Run every configured provider in parallel. The selected provider is preferred for final synthesis.
     const attempts = await Promise.allSettled(order.map(async provider => {
       const key = getKey(provider);
       if (!key) throw new Error(provider + ": API key tidak tersedia");
-      const specialistPrompt = prompt + "\\n\\nAnda adalah salah satu model spesialis dalam tim Super Brain. Kerjakan tugas sebaik mungkin secara mandiri. Kembalikan JSON sesuai format yang diminta. Jangan mengklaim tindakan eksternal yang tidak dilakukan.";
+      const specialistPrompt = prompt + "\n\nAnda adalah salah satu model spesialis dalam tim Super Brain. Kerjakan tugas sebaik mungkin secara mandiri. Kembalikan JSON sesuai format yang diminta. Jangan mengklaim tindakan eksternal yang tidak dilakukan.";
       const raw = await callProvider(provider, key, specialistPrompt);
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.result !== "string" || !Array.isArray(parsed.module)) {
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
         "Kebijakan: proses internal boleh otomatis. Publikasi, pengiriman, pembayaran, penghapusan, deploy produksi, dan perubahan akun/data eksternal tetap memerlukan izin eksplisit pada saat tindakan tersebut dilakukan.",
         "Hasil spesialis: " + JSON.stringify(successes.map(x => ({provider:x.provider,model:x.model,result:x.output}))),
         "Kembalikan JSON valid saja: {\\"module\\":[\\"nama modul\\"],\\"task_type\\":\\"jenis tugas\\",\\"result\\":\\"hasil gabungan\\",\\"quality_check\\":\\"evaluasi dan konsistensi\\",\\"needs_external_integration\\":false,\\"missing_integrations\\":[],\\"requires_approval\\":false,\\"next_step\\":\\"langkah berikutnya\\"}"
-      ].join("\\n");
+      ].join("\n");
       try {
         const combined = await callProvider(synthesizer.provider, getKey(synthesizer.provider)!, synthesisPrompt);
         const parsed = JSON.parse(combined);
