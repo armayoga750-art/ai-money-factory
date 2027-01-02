@@ -1,4 +1,5 @@
 const cards = [
+  { title: "Plugin & Skill Manager", desc: "Impor skill ZIP milik Anda, tinjau isi, lalu aktifkan untuk menambah kemampuan Super Brain.", href: "/plugins", tag: "TAMBAH KEMAMPUAN", state: "ZIP skill importer" },
   { title: "Creative Studio", desc: "Cara termudah membuat video, karakter AI, audio narasi, serta bahan template Canva dan CapCut.", href: "/studio", tag: "MULAI DI SINI", state: "Panduan langkah demi langkah" },
   { title: "Super Brain", desc: "Pusat perintah untuk mengatur AI, menggabungkan hasil beberapa model, dan mengevaluasi pekerjaan.", href: "/brain", tag: "PUSAT KENDALI", state: "Aktif" },
   { title: "Content Studio", desc: "Buat 3 paket konten, susun naskah, prompt visual, caption, dan antrean persetujuan.", href: "/content", tag: "PRODUKSI KONTEN", state: "Aktif" },
@@ -22,7 +23,7 @@ export default function Home() {
     <div style={{maxWidth:1100,margin:"auto"}}>
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",paddingBottom:18,borderBottom:"1px solid #27324b"}}>
         <div style={{fontWeight:900,fontSize:19,letterSpacing:1}}>✦ AI <span style={{color:"#f5bd4f"}}>MONEY FACTORY</span></div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><a href="/studio" style={nav}>Creative Studio</a><a href="/brain" style={nav}>Super Brain</a><a href="/content" style={nav}>Content Studio</a></div>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><a href="/plugins" style={nav}>Plugin & Skill</a><a href="/studio" style={nav}>Creative Studio</a><a href="/brain" style={nav}>Super Brain</a><a href="/content" style={nav}>Content Studio</a></div>
       </header>
       <section style={{padding:"38px 0 26px"}}>
         <div style={{fontSize:12,letterSpacing:2,color:"#f5bd4f",fontWeight:800}}>ONE AI WORKSPACE · SATU APLIKASI</div>
