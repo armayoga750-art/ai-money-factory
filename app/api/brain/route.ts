@@ -67,16 +67,56 @@ export async function POST(request: Request) {
       "Perintah: "+message,
       "Kembalikan JSON valid saja: {\"module\":[\"nama modul\"],\"task_type\":\"jenis tugas\",\"result\":\"hasil utama\",\"quality_check\":\"pemeriksaan kualitas\",\"needs_external_integration\":false,\"missing_integrations\":[],\"requires_approval\":false,\"next_step\":\"langkah berikutnya\"}"
     ].join("\n");
-    const errors:string[]=[];
-    for(const provider of order){
-      const key=getKey(provider);if(!key)continue;
-      try{
-        const output=await callProvider(provider,key,prompt);
-        const parsed=JSON.parse(output);
-        if(!parsed||typeof parsed.result!=="string"||!Array.isArray(parsed.module))throw new Error("format JSON keluaran tidak sesuai");
-        return NextResponse.json({...parsed,provider_used:provider,model_used:getModel(provider),fallback_used:requested!=="auto"&&provider!==requested});
-      }catch(e){errors.push(e instanceof Error?e.message:String(e));}
+    // Run every configured provider in parallel. The selected provider is preferred for final synthesis.
+    const attempts = await Promise.allSettled(order.map(async provider => {
+      const key = getKey(provider);
+      if (!key) throw new Error(provider + ": API key tidak tersedia");
+      const specialistPrompt = prompt + "\\n\\nAnda adalah salah satu model spesialis dalam tim Super Brain. Kerjakan tugas sebaik mungkin secara mandiri. Kembalikan JSON sesuai format yang diminta. Jangan mengklaim tindakan eksternal yang tidak dilakukan.";
+      const raw = await callProvider(provider, key, specialistPrompt);
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.result !== "string" || !Array.isArray(parsed.module)) {
+        throw new Error(provider + ": format keluaran tidak sesuai");
+      }
+      return { provider, model: getModel(provider), output: parsed };
+    }));
+    const successes = attempts.flatMap((item, index) =>
+      item.status === "fulfilled" ? [item.value] : []
+    );
+    const failures = attempts.flatMap((item, index) =>
+      item.status === "rejected" ? [String(item.reason instanceof Error ? item.reason.message : item.reason)] : []
+    );
+    if (!successes.length) {
+      return NextResponse.json({error:"Semua penyedia AI gagal. " + failures.join(" | ")},{status:502});
     }
-    return NextResponse.json({error:"Semua penyedia AI yang tersedia gagal. "+errors.join(" | ")},{status:502});
+
+    // One healthy model consolidates and evaluates the parallel specialist results.
+    const synthesizer = successes.find(x => x.provider === requested) || successes[0];
+    let finalResult = synthesizer.output;
+    if (successes.length > 1) {
+      const synthesisPrompt = [
+        "Anda adalah Evaluator dan Manager Super Brain.",
+        "Gabungkan hasil beberapa model berikut menjadi satu jawaban terbaik dalam bahasa Indonesia.",
+        "Hilangkan duplikasi, koreksi pertentangan, tandai ketidakpastian, dan jangan mengarang tindakan eksternal.",
+        "Kebijakan: proses internal boleh otomatis. Publikasi, pengiriman, pembayaran, penghapusan, deploy produksi, dan perubahan akun/data eksternal tetap memerlukan izin eksplisit pada saat tindakan tersebut dilakukan.",
+        "Hasil spesialis: " + JSON.stringify(successes.map(x => ({provider:x.provider,model:x.model,result:x.output}))),
+        "Kembalikan JSON valid saja: {\\"module\\":[\\"nama modul\\"],\\"task_type\\":\\"jenis tugas\\",\\"result\\":\\"hasil gabungan\\",\\"quality_check\\":\\"evaluasi dan konsistensi\\",\\"needs_external_integration\\":false,\\"missing_integrations\\":[],\\"requires_approval\\":false,\\"next_step\\":\\"langkah berikutnya\\"}"
+      ].join("\\n");
+      try {
+        const combined = await callProvider(synthesizer.provider, getKey(synthesizer.provider)!, synthesisPrompt);
+        const parsed = JSON.parse(combined);
+        if (parsed && typeof parsed.result === "string" && Array.isArray(parsed.module)) finalResult = parsed;
+      } catch {
+        // Preserve the best available specialist result if synthesis fails.
+      }
+    }
+    return NextResponse.json({
+      ...finalResult,
+      provider_used: synthesizer.provider,
+      model_used: synthesizer.model,
+      providers_used: successes.map(x => ({provider:x.provider,model:x.model})),
+      providers_failed: failures,
+      orchestration: successes.length > 1 ? "parallel-team-plus-evaluator" : "single-available-provider",
+      fallback_used: requested !== "auto" && synthesizer.provider !== requested
+    });
   }catch{return NextResponse.json({error:"Terjadi kesalahan saat menjalankan Super Brain."},{status:500});}
 }
