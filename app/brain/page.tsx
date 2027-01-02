@@ -51,7 +51,7 @@ export default function SuperBrain() {
     <section style={{padding:"34px 0 20px"}}>
       <div style={{color:"#f5bd4f",fontSize:12,fontWeight:700,letterSpacing:2}}>PUSAT KENDALI AI</div>
       <h1 style={{fontSize:"clamp(32px,6vw,52px)",margin:"12px 0"}}>Super Brain <span style={{color:"#f5bd4f"}}>Manager</span></h1>
-      <p style={{color:"#aab4cc",lineHeight:1.6,maxWidth:680}}>Pantau alur produksi, antrean persetujuan, dan kesiapan modul AI dari satu tempat. Super Brain tidak akan menerbitkan konten tanpa persetujuan Anda.</p>
+      <p style={{color:"#aab4cc",lineHeight:1.6,maxWidth:680}}>Pusat kendali yang menjalankan AI tersedia secara paralel, menggabungkan hasil, dan mengevaluasi kualitas. Proses berpikir dan produksi internal berjalan otomatis; tindakan eksternal penting tetap dilindungi.</p>
     </section>
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}}>
       {[[ "Status aplikasi",health],["Total konsep",String(items.length)],["Menunggu persetujuan",String(waiting)],["Disetujui",String(approved)]].map(([k,v])=><div key={k} style={{background:"#141c31",border:"1px solid #27324b",borderRadius:15,padding:17}}><div style={{fontSize:12,color:"#9eabc5"}}>{k}</div><strong style={{display:"block",fontSize:22,marginTop:10,color:"#f5bd4f"}}>{v}</strong></div>)}
@@ -59,7 +59,7 @@ export default function SuperBrain() {
     <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}>
       <div style={{color:"#f5bd4f",fontSize:12,fontWeight:700,letterSpacing:1}}>SATU PINTU UNTUK SEMUA SPESIALIS</div>
       <h2 style={{margin:"8px 0"}}>Perintah Super Brain</h2>
-      <p style={{color:"#aab4cc",fontSize:14,lineHeight:1.6}}>Tulis kebutuhan Anda. Super Brain akan memilih modul Konten, Desain, Marketing, Affiliate, Keuangan, Customer Service, Riset, Developer, Penerjemah, Otomatisasi, atau Motion & Editing.</p>
+      <p style={{color:"#aab4cc",fontSize:14,lineHeight:1.6}}>Tulis kebutuhan Anda. Super Brain menjalankan semua penyedia AI yang API key-nya tersedia secara paralel, lalu menyatukan dan memeriksa hasilnya. Modul spesialis akan diaktifkan bertahap sesuai integrasi nyata.</p>
       <label style={{display:"block",fontSize:13,color:"#b9c3d8",margin:"10px 0 6px"}}>Mesin AI untuk menjalankan tugas</label><select value={provider} onChange={e=>setProvider(e.target.value)} style={{boxSizing:"border-box",width:"100%",padding:12,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",marginBottom:10}}><option value="auto">Otomatis — pilih AI tersedia + cadangan</option><option value="gemini">Google Gemini / AI Studio</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter — model multi-provider</option><option value="groq">Groq</option></select><div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:12}}>{providerInfo.map(p=><span key={p.id} style={{fontSize:11,padding:"6px 9px",borderRadius:20,border:"1px solid "+(p.connected?"#3b7657":"#4b5873"),color:p.connected?"#8ee0ad":"#aab4cc"}}>{p.name}: {p.connected?"API terpasang":"belum terhubung"}</span>)}</div><textarea value={command} onChange={e=>setCommand(e.target.value)} placeholder="Contoh: Buat strategi konten 7 hari, siapkan naskah video, prompt visual, dan caption..." style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:13,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",fontSize:14}}/>
       <button disabled={brainBusy||!command.trim()} onClick={async()=>{
         setBrainBusy(true);setBrainError("");setBrainResult(null);
@@ -72,7 +72,7 @@ export default function SuperBrain() {
       }} style={{marginTop:12,padding:"13px 18px",border:0,borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:800}}>{brainBusy?"Super Brain sedang bekerja...":"Jalankan perintah →"}</button>
       {brainError&&<p style={{color:"#ff9b9b"}}>{brainError}</p>}
       {brainResult&&<article style={{marginTop:16,padding:15,background:"#0d1426",border:"1px solid #35415c",borderRadius:12}}>
-        <div style={{fontSize:12,color:"#f5bd4f"}}>AI: {brainResult.provider_used} · {brainResult.model_used}{brainResult.fallback_used?" (cadangan otomatis)":""}</div><div style={{fontSize:12,color:"#f5bd4f",marginTop:5}}>MODUL TERPILIH: {(brainResult.module||[]).join(" · ")}</div>
+        <div style={{fontSize:12,color:"#f5bd4f"}}>AI yang berhasil bekerja: {(brainResult.providers_used||[]).map((p:any)=>p.provider+" / "+p.model).join(" · ")||brainResult.provider_used}</div>{brainResult.providers_failed?.length>0&&<div style={{fontSize:12,color:"#ffb4a8",marginTop:5}}>AI gagal: {brainResult.providers_failed.join(" · ")}</div>}<div style={{fontSize:11,color:"#aab4cc",marginTop:4}}>Mode: {brainResult.orchestration||"otomatis"}{brainResult.fallback_used?" · cadangan otomatis":""}</div><div style={{fontSize:12,color:"#f5bd4f",marginTop:5}}>MODUL TERPILIH: {(brainResult.module||[]).join(" · ")}</div>
         <h3 style={{marginBottom:8}}>Hasil kerja</h3><p style={{whiteSpace:"pre-wrap",lineHeight:1.65,color:"#e5e9f2"}}>{brainResult.result}</p>
         <div style={{borderTop:"1px solid #2b3650",paddingTop:10,marginTop:12,fontSize:13,color:"#aab4cc"}}><b>Pemeriksaan:</b> {brainResult.quality_check}</div>
         {brainResult.needs_external_integration&&<p style={{fontSize:13,color:"#f5bd4f"}}>Integrasi eksternal yang masih dibutuhkan: {(brainResult.missing_integrations||[]).join(", ")||"lihat instruksi hasil."}</p>}
@@ -83,7 +83,7 @@ export default function SuperBrain() {
         <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}><h2 style={{marginTop:0}}>Motion & Editing Studio</h2><p style={{color:"#aab4cc",fontSize:14}}>Susun gerakan tubuh, ekspresi wajah, kamera, pencahayaan, dan audio menjadi prompt produksi video.</p><a href="/motion" style={{display:"inline-block",marginTop:8,background:"#f5bd4f",color:"#211707",padding:"12px 16px",borderRadius:10,textDecoration:"none",fontWeight:800}}>Buka Motion & Editing Studio →</a></section>
     <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}>
       <h2 style={{marginTop:0}}>Rencana produksi harian</h2>
-      <p style={{color:"#aab4cc",fontSize:14}}>Target: 3 video per hari. Buat paket dari Content Studio, periksa hasilnya di Antrean, lalu setujui secara manual.</p>
+      <p style={{color:"#aab4cc",fontSize:14}}>Target: 3 video per hari. Pembuatan internal dapat berjalan otomatis; unggah/publikasi ke akun eksternal tetap perlu otorisasi akun dan kontrol keamanan.</p>
       <a href="/" style={{display:"inline-block",marginTop:8,background:"#f5bd4f",color:"#211707",padding:"12px 16px",borderRadius:10,textDecoration:"none",fontWeight:800}}>Buka Content Studio →</a>
     </section>
     <section style={{marginTop:24}}>
@@ -104,6 +104,6 @@ export default function SuperBrain() {
         </article>)}
       </div>
     </section>
-    <p style={{color:"#78849e",fontSize:12,marginTop:28}}>Status harus dibaca apa adanya: Konten AI aktif pada kemampuan yang tersedia sekarang. Sembilan modul lainnya dan lapisan inti Super Brain masih perlu dibangun dan dihubungkan; belum diklaim berfungsi. Target biaya operasional tetap maksimal Rp50.000 per bulan.</p>
+    <p style={{color:"#78849e",fontSize:12,marginTop:28}}>Status harus dibaca apa adanya: koneksi API hanya menunjukkan kunci tersedia, bukan bukti semua model berhasil. Super Brain menguji model saat perintah dijalankan. Pemanggilan banyak model dapat menambah biaya penggunaan; pantau pemakaian tiap penyedia.</p>
   </main>;
 }
