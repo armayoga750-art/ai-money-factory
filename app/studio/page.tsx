@@ -110,7 +110,7 @@ export default function CreativeStudio() {
         <label style={label}>Adegan yang ingin dibuat</label><textarea style={field} rows={4} value={description} onChange={e=>setDescription(e.target.value)}/>
         <label style={label}>Gambar karakter (opsional)</label><input style={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>handleImage(e.target.files?.[0])}/>
         {imageName&&<p style={muted}>Gambar dipilih: {imageName}</p>}
-        <button style={primary} onClick={()=>{if(imageData)saveCharacter(imageData);sessionStorage.setItem("amf-character-name",name);window.location.href="/animation";}}>Lanjut ke pengaturan video →</button>
+        <button style={primary} onClick={()=>{if(imageData)saveCharacter(imageData);sessionStorage.setItem("amf-character-name",name);sessionStorage.setItem("amf-creative-theme",themePrompt);window.location.href="/animation";}}>Lanjut ke pengaturan video →</button>
       </section>}
       {mode==="character"&&<section style={panel}>
         <h2 style={h2}>2. Buat karakter</h2>
