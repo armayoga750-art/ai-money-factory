@@ -27,7 +27,19 @@ export default function PluginsPage(){
   if(file.size>MAX_ZIP){setError("Ukuran ZIP maksimal 5 MB.");return;}
   setBusy(true);
   try{
-   const archive=unzipSync(new Uint8Array(await file.arrayBuffer()));
+   let entryCount=0,declaredTotal=0;
+   const archive=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter(info){
+    if(info.name.endsWith("/"))return false;
+    entryCount++;if(entryCount>MAX_FILES)throw new Error("ZIP berisi lebih dari 80 file.");
+    if(info.name.startsWith("/")||info.name.split("/").includes("..")||info.name.includes("\\\\"))throw new Error("ZIP ditolak: ditemukan jalur file yang tidak aman.");
+    const ext=info.name.split(".").pop()?.toLowerCase()||"";
+    const executable=["js","mjs","cjs","ts","tsx","jsx","py","sh","bat","cmd","ps1","exe","dll","so","dylib","wasm","jar","php","rb"].includes(ext);
+    if(executable){warnings.push("File kode tidak diaktifkan: "+info.name);return false;}
+    const allowed=["md","txt","json","yaml","yml"];
+    if(!allowed.includes(ext)){warnings.push("Jenis file diabaikan: "+info.name);return false;}
+    if(info.originalSize>MAX_TOTAL||declaredTotal+info.originalSize>MAX_TOTAL)throw new Error("Total isi teks setelah dibuka maksimal 350 KB.");
+    declaredTotal+=info.originalSize;return true;
+   }});
    const paths=Object.keys(archive).filter(p=>!p.endsWith("/"));
    if(!paths.length||paths.length>MAX_FILES)throw new Error("ZIP kosong atau jumlah file melebihi batas 80 file.");
    const unsafe=paths.filter(p=>p.startsWith("/")||p.split("/").includes("..")||p.includes("\\"));
