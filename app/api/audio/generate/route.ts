@@ -23,7 +23,6 @@ export async function POST(request: Request) {
         contents: [{ role: "user", parts: [{ text, speechMetadata: { style } }] }],
         generationConfig: {
           responseModalities: ["AUDIO"],
-          responseFormat: [{ audio: { mimeType: "AUDIO_WAV", sampleRate: 24000 } }],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
         }
       })
