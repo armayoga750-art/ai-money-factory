@@ -40,6 +40,7 @@ export default function MotionStudio() {
       <div style={{marginTop:30,color:"#f5bd4f",fontSize:12,letterSpacing:2,fontWeight:700}}>AI MONEY FACTORY · MOTION & EDIT</div>
       <h1 style={{fontSize:"clamp(30px,6vw,48px)",margin:"10px 0"}}>Motion & Editing Studio</h1>
       <p style={{color:"#aab4cc",lineHeight:1.6}}>Susun gerakan karakter, arahan kamera, pencahayaan, visual, dan audio menjadi prompt produksi yang terstruktur.</p>
+      <a href="/animation" style={{display:"block",marginTop:16,padding:15,borderRadius:12,background:"#f5bd4f",color:"#211707",fontWeight:800,textAlign:"center",textDecoration:"none"}}>▶ Buat animasi langsung dengan Google Video AI →</a>
       <section style={panel}>
         <h2 style={h2}>Karakter dan adegan</h2>
         <label style={label}>Nama karakter</label><input style={field} value={character} onChange={e=>setCharacter(e.target.value)} placeholder="Contoh: Ardi"/>
