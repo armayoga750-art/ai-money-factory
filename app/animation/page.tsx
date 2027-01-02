@@ -16,7 +16,15 @@ export default function AnimationStudio() {
   const [model, setModel] = useState("gemini-omni-1.2-flash");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    const savedImage = sessionStorage.getItem("amf-character-reference");
+    const savedName = sessionStorage.getItem("amf-character-name");
+    const savedTheme = sessionStorage.getItem("amf-creative-theme");
+    if (savedImage) { setImageData(savedImage); setImageName("Karakter dari Creative Studio"); }
+    if (savedName) setCharacter(savedName);
+    if (savedTheme) setPrompt(current => current + "\nGaya visual yang dipilih: " + savedTheme + ".");
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, []);
 
   function onImage(file?: File) {
     if (!file) return;
@@ -64,7 +72,7 @@ export default function AnimationStudio() {
 
   return <main style={{ minHeight: "100vh", background: "#0b1020", color: "#f5f6fb", fontFamily: "Arial,sans-serif", padding: "22px 15px 60px" }}>
     <div style={{ maxWidth: 850, margin: "auto" }}>
-      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/" style={{color:"#f5bd4f"}}>← Dashboard</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/youtube-create" style={{color:"#f5bd4f"}}>YouTube Create</a></nav>
+      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/" style={{color:"#f5bd4f"}}>← Dashboard</a><a href="/studio" style={{color:"#f5bd4f"}}>Creative Studio</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/youtube-create" style={{color:"#f5bd4f"}}>YouTube Create</a></nav>
       <p style={{ color: "#f5bd4f", fontSize: 12, letterSpacing: 2, fontWeight: 700, marginTop: 28 }}>AI MONEY FACTORY · GOOGLE VIDEO AI</p>
       <h1 style={{ fontSize: "clamp(30px,6vw,44px)", margin: "8px 0" }}>Buat Animasi Langsung</h1>
       <p style={{ color: "#aab4cc", lineHeight: 1.6 }}>Buat klip video dari deskripsi adegan dan gambar karakter menggunakan model video Google.</p>

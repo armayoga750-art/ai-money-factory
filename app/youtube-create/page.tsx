@@ -16,7 +16,7 @@ export default function YouTubeCreateStudio() {
 
   return <main style={{ minHeight: "100vh", background: "#0b1020", color: "#f5f6fb", fontFamily: "Arial,sans-serif", padding: "22px 15px 60px" }}>
     <div style={{ maxWidth: 820, margin: "auto" }}>
-      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/" style={{color:"#f5bd4f"}}>← Dashboard</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/animation" style={{color:"#f5bd4f"}}>Animasi</a></nav>
+      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/studio" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:700}}>Creative Studio</a><a href="/" style={{color:"#f5bd4f"}}>← Dashboard</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/animation" style={{color:"#f5bd4f"}}>Animasi</a></nav>
       <p style={{ color: "#f5bd4f", fontSize: 12, letterSpacing: 2, fontWeight: 700, marginTop: 28 }}>AI MONEY FACTORY · YOUTUBE CREATE</p>
       <h1 style={{ fontSize: "clamp(30px,6vw,44px)", margin: "8px 0" }}>YouTube Create Studio</h1>
       <p style={{ color: "#aab4cc", lineHeight: 1.6 }}>Siapkan video hasil animasi, metadata, lalu lanjutkan editing dan upload melalui aplikasi resmi YouTube Create di Android.</p>

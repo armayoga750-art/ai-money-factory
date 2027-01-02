@@ -175,7 +175,7 @@ export default function Home() {
   }
 
   return <main className="shell">
-    <header className="top"><div className="brand">✦ AI <span>MONEY FACTORY</span></div><nav style={{display:"flex",gap:10,flexWrap:"wrap"}}><a href="/" style={{color:"#f5bd4f"}}>Dashboard</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a></nav><div className="pill">CONTENT STUDIO</div></header>
+    <header className="top"><div className="brand">✦ AI <span>MONEY FACTORY</span></div><nav style={{display:"flex",gap:10,flexWrap:"wrap"}}><a href="/studio" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:700}}>Creative Studio</a><a href="/" style={{color:"#f5bd4f"}}>Dashboard</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a></nav><div className="pill">CONTENT STUDIO</div></header>
     <section className="hero"><div className="eyebrow">AI CONTENT WORKSPACE</div><h1>Satu materi.<br/><span style={{color:"#f5bd4f"}}>Tiga peluang konten.</span></h1><p>Produksi konsep video pendek dengan AI, simpan antrean di perangkat, edit hasil, lalu setujui sendiri sebelum dipublikasikan.</p></section>
     <div className="tabs"><button className={tab==="buat"?"tab active":"tab"} onClick={()=>setTab("buat")}>＋ Buat konten</button><button className={tab==="antrean"?"tab active":"tab"} onClick={()=>setTab("antrean")}>▤ Antrean ({counts.total})</button></div>
     {tab==="buat" ? <section className="panel">
