@@ -1,216 +1,56 @@
-"use client";
-
-import { useEffect, useMemo, useState } from "react";
-
-type Video = {
-  id: string; title: string; theme: string; hook: string; narration: string;
-  dialogue?: string; scenes: string[]; visual_prompt: string; caption: string;
-  hashtags: string[]; cta?: string; status: "Draft" | "Siap diedit" | "Sedang diedit" | "Selesai";
-  approval: "Menunggu" | "Disetujui" | "Revisi"; createdAt: string;
-};
-
-const STORAGE_KEY = "ai-money-factory-v2";
-const asText = (value: unknown) => typeof value === "string" ? value : "";
-const safeArray = (value: unknown) => Array.isArray(value) ? value.map(String) : [];
-
+const cards = [
+  { title: "Super Brain", desc: "Pusat perintah untuk mengatur AI, menggabungkan hasil beberapa model, dan mengevaluasi pekerjaan.", href: "/brain", tag: "PUSAT KENDALI", state: "Aktif" },
+  { title: "Content Studio", desc: "Buat 3 paket konten, susun naskah, prompt visual, caption, dan antrean persetujuan.", href: "/content", tag: "PRODUKSI KONTEN", state: "Aktif" },
+  { title: "Motion & Editing", desc: "Susun gerakan karakter, ekspresi, kamera, pencahayaan, dan arahan editing.", href: "/motion", tag: "KREATIF", state: "Prompt AI" },
+  { title: "AI Animation Studio", desc: "Render klip animasi melalui Google Video AI dengan gambar referensi karakter.", href: "/animation", tag: "VIDEO GENERATION", state: "Butuh API Google" },
+  { title: "YouTube Create", desc: "Siapkan judul, deskripsi, tag, lalu lanjutkan editing dan upload melalui aplikasi Android.", href: "/youtube-create", tag: "PUBLISHING WORKFLOW", state: "Handoff Android" }
+];
+const roadmap = [
+  ["Desain AI", "Membuat poster, materi visual, dan aset brand."],
+  ["Marketing AI", "Strategi pemasaran, kampanye, dan copywriting."],
+  ["Affiliate AI", "Riset produk, ide promosi, dan naskah affiliate."],
+  ["Keuangan AI", "HPP, pencatatan, arus kas, dan laporan usaha."],
+  ["Customer Service AI", "Alur jawaban pelanggan dan layanan."],
+  ["Riset AI", "Pencarian, perbandingan, dan ringkasan sumber."],
+  ["Developer AI", "Membangun, memeriksa, dan memperbaiki aplikasi."],
+  ["Penerjemah AI", "Terjemahan dan penyesuaian gaya bahasa."],
+  ["Otomatisasi AI", "Alur kerja dan tugas berulang."]
+];
 export default function Home() {
-  const [topic, setTopic] = useState("");
-  const [source, setSource] = useState("");
-  const [notes, setNotes] = useState("");
-  const [style, setStyle] = useState("Campuran animasi dan footage realistis");
-  const [platform, setPlatform] = useState("Facebook Reels");
-  const [duration, setDuration] = useState("30 detik");
-  const [videos, setVideos] = useState<Video[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);
-  const [renderingId, setRenderingId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"buat" | "antrean">("buat");
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setVideos(JSON.parse(raw));
-    } catch { /* abaikan data lokal yang rusak */ }
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
-  }, [videos, ready]);
-
-  const counts = useMemo(() => ({
-    total: videos.length,
-    waiting: videos.filter(v => v.approval === "Menunggu").length,
-    approved: videos.filter(v => v.approval === "Disetujui").length
-  }), [videos]);
-
-  async function generate() {
-    if (!topic.trim() && !notes.trim()) { setError("Isi topik atau ringkasan materi terlebih dahulu."); return; }
-    setLoading(true); setError("");
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, source, notes, style, platform, duration })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal membuat konten.");
-      if (!Array.isArray(data.videos) || data.videos.length !== 3) throw new Error("AI belum menghasilkan tepat 3 video. Coba lagi.");
-      const created: Video[] = data.videos.map((v: any, i: number) => ({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + i),
-        title: asText(v.title) || "Konsep video " + (i + 1),
-        theme: asText(v.theme) || ["Edukasi", "Humor", "Motivasi/Keuangan"][i],
-        hook: asText(v.hook), narration: asText(v.narration),
-        dialogue: asText(v.dialogue), scenes: safeArray(v.scenes),
-        visual_prompt: asText(v.visual_prompt), caption: asText(v.caption),
-        hashtags: safeArray(v.hashtags), cta: asText(v.cta),
-        status: "Draft", approval: "Menunggu", createdAt: new Date().toISOString()
-      }));
-      setVideos(old => [...created, ...old]);
-      setTab("antrean");
-    } catch (e) { setError(e instanceof Error ? e.message : "Terjadi kesalahan."); }
-    finally { setLoading(false); }
-  }
-
-  function update(id: string, patch: Partial<Video>) {
-    setVideos(old => old.map(v => v.id === id ? { ...v, ...patch } : v));
-  }
-  function copy(text: string) {
-    navigator.clipboard.writeText(text).then(() => alert("Berhasil disalin.")).catch(() => alert("Clipboard tidak tersedia. Salin teks secara manual."));
-  }
-  function exportData() {
-    const blob = new Blob([JSON.stringify(videos, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob); const a = document.createElement("a");
-    a.href = url; a.download = "ai-money-factory-backup.json"; a.click(); URL.revokeObjectURL(url);
-  }
-  function importData(file?: File) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!Array.isArray(parsed)) throw new Error();
-        setVideos(parsed); alert("Backup berhasil dipulihkan.");
-      } catch { alert("File backup tidak valid."); }
-    };
-    reader.readAsText(file);
-  }
-  async function createAnimation(v: Video) {
-    if (typeof MediaRecorder === "undefined") {
-      alert("Browser ini belum mendukung pembuatan video. Coba Chrome versi terbaru.");
-      return;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = 720; canvas.height = 1280;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) { alert("Canvas tidak tersedia di browser ini."); return; }
-    const scenes = (v.scenes.length ? v.scenes : [v.hook, v.narration]).filter(Boolean).slice(0, 6);
-    const slides = scenes.length ? scenes : [v.title];
-    const duration = 3500;
-    const total = slides.length * duration;
-    const stream = canvas.captureStream(24);
-    const mime = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
-    if (!mime) { alert("Format rekaman video tidak didukung browser ini."); return; }
-    const recorder = new MediaRecorder(stream, { mimeType: mime });
-    const chunks: BlobPart[] = [];
-    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = v.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 45) + "-animasi.webm";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      stream.getTracks().forEach(t => t.stop());
-      setRenderingId(null);
-      alert("Video animasi selesai dibuat dan diunduh. Format WebM, tanpa suara.");
-    };
-    setRenderingId(v.id);
-    recorder.start();
-    const start = performance.now();
-    const wrap = (text: string, max: number) => {
-      const words = text.split(/\s+/); const lines: string[] = []; let line = "";
-      for (const word of words) {
-        const test = line ? line + " " + word : word;
-        if (ctx.measureText(test).width > max && line) { lines.push(line); line = word; } else line = test;
-      }
-      if (line) lines.push(line);
-      return lines.slice(0, 5);
-    };
-    const draw = (now: number) => {
-      const elapsed = now - start;
-      const index = Math.min(slides.length - 1, Math.floor(elapsed / duration));
-      const progress = (elapsed % duration) / duration;
-      const scene = slides[index];
-      const gradient = ctx.createLinearGradient(0, 0, 720, 1280);
-      gradient.addColorStop(0, "#111a32"); gradient.addColorStop(1, "#382a19");
-      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 720, 1280);
-      ctx.globalAlpha = 0.16;
-      ctx.fillStyle = "#f5bd4f";
-      ctx.beginPath(); ctx.arc(590 - progress * 110, 240, 150 + progress * 35, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(90 + progress * 100, 1050, 100, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#f5bd4f"; ctx.font = "bold 25px Arial"; ctx.fillText("AI MONEY FACTORY", 54, 90);
-      ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px Arial";
-      wrap(v.title, 610).forEach((line, i) => ctx.fillText(line, 54, 210 + i * 54));
-      ctx.fillStyle = "#f5bd4f"; ctx.font = "bold 24px Arial";
-      ctx.fillText("ADEGAN " + (index + 1) + " / " + slides.length, 54, 470);
-      ctx.fillStyle = "#f5f5f5"; ctx.font = "32px Arial";
-      wrap(scene, 600).forEach((line, i) => ctx.fillText(line, 54, 550 + i * 48));
-      ctx.fillStyle = "#d5d9e5"; ctx.font = "22px Arial";
-      const subtitle = v.narration.split(/(?<=[.!?])\s+/).filter(Boolean);
-      const current = subtitle[Math.min(subtitle.length - 1, Math.floor(elapsed / total * subtitle.length))] || v.hook;
-      wrap(current, 600).forEach((line, i) => ctx.fillText(line, 54, 1000 + i * 34));
-      ctx.fillStyle = "#f5bd4f"; ctx.fillRect(54, 1185, 612 * (elapsed / total), 8);
-      if (elapsed < total) requestAnimationFrame(draw); else recorder.stop();
-    };
-    requestAnimationFrame(draw);
-  }
-
-  function packageText(v: Video) {
-    return [v.title, "HOOK: " + v.hook, "NARASI:\n" + v.narration, "DIALOG: " + (v.dialogue || "-"),
-      "ADEGAN:\n" + v.scenes.map((s, i) => (i + 1) + ". " + s).join("\n"),
-      "PROMPT VISUAL:\n" + v.visual_prompt, "CAPTION:\n" + v.caption,
-      "HASHTAG: " + v.hashtags.join(" "), "CTA: " + (v.cta || "-")].join("\n\n");
-  }
-
-  return <main className="shell">
-    <header className="top"><div className="brand">✦ AI <span>MONEY FACTORY</span></div><div className="pill">CONTENT STUDIO · BETA</div></header>
-    <section className="hero"><div className="eyebrow">AI CONTENT WORKSPACE</div><h1>Satu materi.<br/><span style={{color:"#f5bd4f"}}>Tiga peluang konten.</span></h1><p>Produksi konsep video pendek dengan AI, simpan antrean di perangkat, edit hasil, lalu setujui sendiri sebelum dipublikasikan.</p></section>
-    <div className="tabs"><button className={tab==="buat"?"tab active":"tab"} onClick={()=>setTab("buat")}>＋ Buat konten</button><button className={tab==="antrean"?"tab active":"tab"} onClick={()=>setTab("antrean")}>▤ Antrean ({counts.total})</button></div>
-    {tab==="buat" ? <section className="panel">
-      <h2>✦ Sumber materi</h2>
-      <div className="formgrid">
-        <div className="field full"><label>Topik utama</label><input value={topic} onChange={e=>setTopic(e.target.value)} placeholder="Contoh: Cara keluar dari kebiasaan boros" /></div>
-        <div className="field full"><label>Link sumber (opsional)</label><input value={source} onChange={e=>setSource(e.target.value)} placeholder="https://..." /></div>
-        <div className="field full"><label>Ringkasan / transkrip materi</label><textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Tempel isi materi atau poin penting di sini. Aplikasi belum otomatis mengambil isi link." /></div>
-        <div className="field"><label>Gaya visual</label><select value={style} onChange={e=>setStyle(e.target.value)}><option>Campuran animasi dan footage realistis</option><option>Animasi 3D lucu</option><option>Footage realistis</option><option>Motion graphic edukasi</option></select></div>
-        <div className="field"><label>Platform</label><select value={platform} onChange={e=>setPlatform(e.target.value)}><option>Facebook Reels</option><option>TikTok</option><option>YouTube Shorts</option><option>Instagram Reels</option></select></div>
-        <div className="field"><label>Durasi target</label><select value={duration} onChange={e=>setDuration(e.target.value)}><option>30 detik</option><option>45 detik</option><option>60 detik</option></select></div>
-      </div>
-      <button className="primary" disabled={loading} onClick={generate}>{loading ? "AI sedang membuat 3 video..." : "Buat 3 paket video dengan AI →"}</button>
-      {error && <div className="error">{error}</div>}
-      <p className="hint">Butuh API key AI di pengaturan hosting. Jangan pernah memasukkan API key ke kolom materi.</p>
-    </section> : <section className="panel">
-      <div className="queuehead"><div><h2>Antrean produksi</h2><p className="hint">{counts.total} video · {counts.waiting} menunggu persetujuan · {counts.approved} disetujui</p></div><div className="tools"><button className="copy" onClick={exportData}>Ekspor backup</button><label className="copy upload">Impor backup<input type="file" accept="application/json" hidden onChange={e=>importData(e.target.files?.[0])}/></label></div></div>
-      {videos.length===0 && <p className="hint">Belum ada video. Buat paket pertama dari tab Buat konten.</p>}
-      {videos.map(v=><article className="video" key={v.id}>
-        <div className="eyebrow">{v.theme} · {new Date(v.createdAt).toLocaleString("id-ID")}</div>
-        <h3>{v.title}</h3>
-        <label>Hook</label><textarea value={v.hook} onChange={e=>update(v.id,{hook:e.target.value})}/>
-        <label>Narasi (siap dibacakan)</label><textarea value={v.narration} onChange={e=>update(v.id,{narration:e.target.value})}/>
-        <label>Arahan adegan</label><textarea value={v.scenes.join("\n")} onChange={e=>update(v.id,{scenes:e.target.value.split("\n")})}/>
-        <label>Prompt visual AI</label><textarea value={v.visual_prompt} onChange={e=>update(v.id,{visual_prompt:e.target.value})}/>
-        <label>Caption</label><textarea value={v.caption} onChange={e=>update(v.id,{caption:e.target.value})}/>
-        <label>Hashtag</label><input value={v.hashtags.join(" ")} onChange={e=>update(v.id,{hashtags:e.target.value.split(/\s+/).filter(Boolean)})}/>
-        <div className="formgrid">
-          <div className="field"><label>Status produksi</label><select value={v.status} onChange={e=>update(v.id,{status:e.target.value as Video["status"]})}><option>Draft</option><option>Siap diedit</option><option>Sedang diedit</option><option>Selesai</option></select></div>
-          <div className="field"><label>Persetujuan</label><select value={v.approval} onChange={e=>update(v.id,{approval:e.target.value as Video["approval"]})}><option>Menunggu</option><option>Disetujui</option><option>Revisi</option></select></div>
+  return <main style={{minHeight:"100vh",background:"#0b1020",color:"#f5f6fb",fontFamily:"Arial,sans-serif",padding:"22px 15px 60px"}}>
+    <div style={{maxWidth:1100,margin:"auto"}}>
+      <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",paddingBottom:18,borderBottom:"1px solid #27324b"}}>
+        <div style={{fontWeight:900,fontSize:19,letterSpacing:1}}>✦ AI <span style={{color:"#f5bd4f"}}>MONEY FACTORY</span></div>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><a href="/brain" style={nav}>Super Brain</a><a href="/content" style={nav}>Content Studio</a></div>
+      </header>
+      <section style={{padding:"38px 0 26px"}}>
+        <div style={{fontSize:12,letterSpacing:2,color:"#f5bd4f",fontWeight:800}}>ONE AI WORKSPACE · SATU APLIKASI</div>
+        <h1 style={{fontSize:"clamp(34px,7vw,58px)",lineHeight:1.05,margin:"12px 0"}}>Semua alat AI.<br/><span style={{color:"#f5bd4f"}}>Satu pusat kendali.</span></h1>
+        <p style={{color:"#aab4cc",maxWidth:700,lineHeight:1.7}}>Kelola ide, produksi konten, karakter animasi, editing, dan alur publikasi dari satu dashboard. Super Brain menjadi pintu utama untuk memberi perintah lintas AI.</p>
+        <a href="/brain" style={{display:"inline-block",marginTop:10,padding:"14px 20px",borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:900,textDecoration:"none"}}>Buka Super Brain →</a>
+      </section>
+      <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:13}}>
+        {cards.map(c=><a key={c.href} href={c.href} style={{display:"block",textDecoration:"none",color:"inherit",background:"#141c31",border:"1px solid #2b3650",borderRadius:16,padding:18}}>
+          <div style={{fontSize:10,letterSpacing:1.3,color:"#f5bd4f",fontWeight:800}}>{c.tag}</div>
+          <h2 style={{fontSize:21,margin:"12px 0 8px"}}>{c.title}</h2>
+          <p style={{fontSize:13,lineHeight:1.6,color:"#aab4cc",minHeight:62}}>{c.desc}</p>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginTop:15,borderTop:"1px solid #2b3650",paddingTop:12}}>
+            <span style={{fontSize:11,color:"#aab4cc"}}>{c.state}</span><b style={{color:"#f5bd4f"}}>Buka →</b>
+          </div>
+        </a>)}
+      </section>
+      <section style={{marginTop:28,background:"#10182a",border:"1px solid #27324b",borderRadius:16,padding:20}}>
+        <div style={{fontSize:11,color:"#f5bd4f",letterSpacing:1.5,fontWeight:800}}>PETA PENGEMBANGAN</div>
+        <h2 style={{margin:"8px 0"}}>Modul spesialis lainnya</h2>
+        <p style={{fontSize:13,color:"#aab4cc",lineHeight:1.6}}>Semua modul ditampilkan dalam satu aplikasi. Modul berikut masih perlu dibangun dan diuji sebelum dinyatakan aktif; sementara ini perintah terkait dapat diarahkan melalui Super Brain.</p>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:10,marginTop:14}}>
+          {roadmap.map(([name,desc])=><a href="/brain" key={name} style={{textDecoration:"none",color:"inherit",padding:13,borderRadius:11,background:"#141c31",border:"1px solid #27324b"}}>
+            <div style={{fontWeight:800}}>{name}</div><div style={{fontSize:12,color:"#aab4cc",lineHeight:1.5,marginTop:5}}>{desc}</div><div style={{fontSize:11,color:"#f5bd4f",marginTop:8}}>Akses lewat Super Brain ↗</div>
+          </a>)}
         </div>
-        <div className="actions"><button className="copy" onClick={()=>copy(packageText(v))}>Salin seluruh paket</button>{v.approval==="Disetujui" && <button className="copy" disabled={renderingId!==null} onClick={()=>createAnimation(v)}>{renderingId===v.id?"Sedang membuat video...":"🎬 Buat animasi gratis"}</button>}<button className="copy delete" onClick={()=>{if(confirm("Hapus video ini?"))setVideos(old=>old.filter(x=>x.id!==v.id));}}>Hapus</button></div>
-        <div className="approval">{v.approval==="Disetujui"?"✓ Disetujui oleh Anda":v.approval==="Revisi"?"↻ Perlu revisi":"◉ Menunggu persetujuan Anda"}</div>
-      </article>)}
-    </section>}
-    <footer className="foot">AI Money Factory · Data antrean tersimpan di browser perangkat ini. Ekspor backup secara berkala. Persetujuan internal tidak otomatis mengunggah video. Animasi gratis dibuat di browser sebagai WebM tanpa suara.</footer>
+      </section>
+      <footer style={{fontSize:12,color:"#78849e",lineHeight:1.7,marginTop:24}}>AI Money Factory · Satu dashboard untuk semua modul. Koneksi API ditampilkan berdasarkan konfigurasi; keberhasilan model tetap harus diuji saat digunakan. Pembuatan video Google dapat memakai kredit/biaya API. Publikasi eksternal tetap memerlukan tindakan dan persetujuan Anda.</footer>
+    </div>
   </main>;
 }
+const nav:React.CSSProperties={color:"#f5bd4f",textDecoration:"none",padding:"9px 12px",border:"1px solid #35415c",borderRadius:9,fontSize:13,fontWeight:700};
