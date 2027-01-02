@@ -142,12 +142,12 @@ export default function AudioVideoStudio() {
     } finally {setBusy(false);}
   }
 
-  return <main style={{minHeight:"100vh",background:"#ffffff",color:"#171421",fontFamily:"DM Sans,Arial,sans-serif",padding:"20px 14px 60px"}}>
+  return <main style={{minHeight:"100vh",background:"#111116",color:"#f2f0f7",fontFamily:"DM Sans,Arial,sans-serif",padding:"20px 14px 60px"}}>
     <div style={{maxWidth:850,margin:"auto"}}>
       <nav style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:13}}><a href="/" style={nav}>← Dashboard</a><a href="/studio" style={nav}>Creative Studio</a><a href="/brain" style={nav}>Super Brain</a><a href="/animation" style={nav}>Animasi AI</a></nav>
-      <p style={{color:"#7045d8",fontSize:12,letterSpacing:2,fontWeight:800,marginTop:28}}>AI MONEY FACTORY · ONE-CLICK PRODUCTION</p>
+      <p style={{color:"#c5aaff",fontSize:12,letterSpacing:2,fontWeight:800,marginTop:28}}>AI MONEY FACTORY · ONE-CLICK PRODUCTION</p>
       <h1 style={{fontSize:"clamp(30px,6vw,44px)",margin:"8px 0"}}>Audio + Video Studio</h1>
-      <p style={{color:"#777282",lineHeight:1.6}}>Buat narasi, render adegan AI, lalu gabungkan otomatis menjadi satu video dengan suara.</p>
+      <p style={{color:"#aaa6b6",lineHeight:1.6}}>Buat narasi, render adegan AI, lalu gabungkan otomatis menjadi satu video dengan suara.</p>
       <section style={panel}>
         <h2 style={h2}>1. Naskah audio</h2>
         <label style={label}>Teks yang akan dibacakan</label>
@@ -171,8 +171,8 @@ export default function AudioVideoStudio() {
       </section>
       <button disabled={busy||!script.trim()||!scene.trim()} onClick={makeAll} style={{...primary,opacity:busy?.65:1}}>{busy?"Sedang produksi…":"▶ BUAT AUDIO + RENDER VIDEO"}</button>
       {status&&<p style={{color:"#7045d8",lineHeight:1.6}}>{status}</p>}
-      {error&&<p style={{color:"#a52b42",background:"#fff0f1",padding:12,borderRadius:9,lineHeight:1.5}}>{error}</p>}
-      {finalUrl&&<section style={panel}><h2 style={h2}>Hasil akhir — satu file</h2><video controls playsInline src={finalUrl} style={{width:"100%",borderRadius:12,background:"#f6f3fc"}}/><a href={finalUrl} download="ai-money-factory-audio-video.webm" style={{...primary,display:"block",textAlign:"center",textDecoration:"none",marginTop:12}}>Unduh video gabungan</a><p style={muted}>Format hasil gabungan: WebM (audio dan video dalam satu file). Untuk MP4, konversi akhir dapat dilakukan di CapCut.</p></section>}
+      {error&&<p style={{color:"#ffb8c2",background:"#351c25",padding:12,borderRadius:9,lineHeight:1.5}}>{error}</p>}
+      {finalUrl&&<section style={panel}><h2 style={h2}>Hasil akhir — satu file</h2><video controls playsInline src={finalUrl} style={{width:"100%",borderRadius:12,background:"#191922"}}/><a href={finalUrl} download="ai-money-factory-audio-video.webm" style={{...primary,display:"block",textAlign:"center",textDecoration:"none",marginTop:12}}>Unduh video gabungan</a><p style={muted}>Format hasil gabungan: WebM (audio dan video dalam satu file). Untuk MP4, konversi akhir dapat dilakukan di CapCut.</p></section>}
       {(audioUrl||videoUrl)&&<section style={panel}><h2 style={h2}>Pratinjau hasil per tahap</h2>{audioUrl&&<><p style={label}>Audio narasi</p><audio controls src={audioUrl} style={{width:"100%"}}/></>}{videoUrl&&<><p style={label}>Klip video</p><video controls playsInline src={videoUrl} style={{width:"100%",borderRadius:10}}/></>}</section>}
       <p style={muted}>Pembuatan audio dan video memakai kuota/kredit Google. Periksa biaya dan kuota API di akun Google AI Studio. Proses ini belum mengunggah atau mempublikasikan konten ke media sosial.</p>
       <canvas ref={canvasRef} width={720} height={1280} style={{display:"none"}}/>
@@ -180,11 +180,11 @@ export default function AudioVideoStudio() {
   </main>;
 }
 
-const panel:React.CSSProperties={background:"#ffffff",border:"1px solid #ece9f3",borderRadius:15,padding:18,marginTop:16};
+const panel:React.CSSProperties={background:"#1b1b24",border:"1px solid #30303b",borderRadius:15,padding:18,marginTop:16};
 const h2:React.CSSProperties={fontSize:18,margin:"0 0 14px"};
-const label:React.CSSProperties={display:"block",fontSize:13,color:"#504b5c",margin:"12px 0 6px"};
-const field:React.CSSProperties={boxSizing:"border-box",width:"100%",padding:12,borderRadius:9,border:"1px solid #e4dfed",background:"#fff",color:"#171421",fontSize:14};
+const label:React.CSSProperties={display:"block",fontSize:13,color:"#c2bdcc",margin:"12px 0 6px"};
+const field:React.CSSProperties={boxSizing:"border-box",width:"100%",padding:12,borderRadius:9,border:"1px solid #393744",background:"#191922",color:"#f2f0f7",fontSize:14};
 const primary:React.CSSProperties={width:"100%",padding:16,border:0,borderRadius:12,background:"#7045d8",color:"#ffffff",fontWeight:800,fontSize:15,cursor:"pointer"};
-const nav:React.CSSProperties={color:"#7045d8",textDecoration:"none",fontWeight:700};
-const muted:React.CSSProperties={fontSize:12,color:"#777282",lineHeight:1.6};
+const nav:React.CSSProperties={color:"#c5aaff",textDecoration:"none",fontWeight:700};
+const muted:React.CSSProperties={fontSize:12,color:"#aaa6b6",lineHeight:1.6};
 const grid:React.CSSProperties={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12};
