@@ -90,7 +90,7 @@ export default function CreativeStudio() {
     : ["Pilih Canva atau CapCut dan jenis template.","Pilih tema visual atau tulis tema custom.","Isi judul dan subjudul template.","Buat desain dasar dan unduh file/panduan.","Impor ke Canva atau susun proyek di CapCut; ikuti petunjuk publikasi."];
   return <main style={{minHeight:"100vh",background:"#0b1020",color:"#f5f6fb",fontFamily:"Arial,sans-serif",padding:"18px 14px 60px"}}>
     <div style={{maxWidth:960,margin:"auto"}}>
-      <nav style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:13}}><a href="/" style={nav}>← Dashboard</a><a href="/brain" style={nav}>Super Brain</a><a href="/animation" style={nav}>Animasi</a><a href="/motion" style={nav}>Motion</a></nav>
+      <nav style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:13}}><a href="/" style={nav}>← Dashboard</a><a href="/brain" style={nav}>Super Brain</a><a href="/animation" style={nav}>Animasi</a><a href="/render" style={nav}>Audio + Video</a><a href="/motion" style={nav}>Motion</a></nav>
       <div style={{marginTop:26,color:"#f5bd4f",fontSize:12,letterSpacing:2,fontWeight:800}}>AI MONEY FACTORY · CREATIVE STUDIO</div>
       <h1 style={{fontSize:"clamp(30px,6vw,46px)",lineHeight:1.08,margin:"10px 0"}}>Mau membuat apa hari ini?</h1>
       <p style={{color:"#aab4cc",lineHeight:1.6,maxWidth:700}}>Pilih satu tujuan. Kami pandu langkah demi langkah—tanpa menu yang berbelit-belit.</p>
