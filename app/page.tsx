@@ -1,4 +1,5 @@
 const cards = [
+  { title: "Creative Studio", desc: "Cara termudah membuat video, karakter AI, audio narasi, serta bahan template Canva dan CapCut.", href: "/studio", tag: "MULAI DI SINI", state: "Panduan langkah demi langkah" },
   { title: "Super Brain", desc: "Pusat perintah untuk mengatur AI, menggabungkan hasil beberapa model, dan mengevaluasi pekerjaan.", href: "/brain", tag: "PUSAT KENDALI", state: "Aktif" },
   { title: "Content Studio", desc: "Buat 3 paket konten, susun naskah, prompt visual, caption, dan antrean persetujuan.", href: "/content", tag: "PRODUKSI KONTEN", state: "Aktif" },
   { title: "Motion & Editing", desc: "Susun gerakan karakter, ekspresi, kamera, pencahayaan, dan arahan editing.", href: "/motion", tag: "KREATIF", state: "Prompt AI" },
@@ -21,13 +22,13 @@ export default function Home() {
     <div style={{maxWidth:1100,margin:"auto"}}>
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",paddingBottom:18,borderBottom:"1px solid #27324b"}}>
         <div style={{fontWeight:900,fontSize:19,letterSpacing:1}}>✦ AI <span style={{color:"#f5bd4f"}}>MONEY FACTORY</span></div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><a href="/brain" style={nav}>Super Brain</a><a href="/content" style={nav}>Content Studio</a></div>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><a href="/studio" style={nav}>Creative Studio</a><a href="/brain" style={nav}>Super Brain</a><a href="/content" style={nav}>Content Studio</a></div>
       </header>
       <section style={{padding:"38px 0 26px"}}>
         <div style={{fontSize:12,letterSpacing:2,color:"#f5bd4f",fontWeight:800}}>ONE AI WORKSPACE · SATU APLIKASI</div>
         <h1 style={{fontSize:"clamp(34px,7vw,58px)",lineHeight:1.05,margin:"12px 0"}}>Semua alat AI.<br/><span style={{color:"#f5bd4f"}}>Satu pusat kendali.</span></h1>
-        <p style={{color:"#aab4cc",maxWidth:700,lineHeight:1.7}}>Kelola ide, produksi konten, karakter animasi, editing, dan alur publikasi dari satu dashboard. Super Brain menjadi pintu utama untuk memberi perintah lintas AI.</p>
-        <a href="/brain" style={{display:"inline-block",marginTop:10,padding:"14px 20px",borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:900,textDecoration:"none"}}>Buka Super Brain →</a>
+        <p style={{color:"#aab4cc",maxWidth:700,lineHeight:1.7}}>Mulai dari Creative Studio untuk membuat video, karakter, audio, dan template dengan panduan sederhana. Super Brain menjadi pusat kendali untuk pekerjaan lintas AI.</p>
+        <a href="/brain" style={{display:"inline-block",marginTop:10,padding:"14px 20px",borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:900,textDecoration:"none"}}>Mulai membuat di Creative Studio →</a>
       </section>
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:13}}>
         {cards.map(c=><a key={c.href} href={c.href} style={{display:"block",textDecoration:"none",color:"inherit",background:"#141c31",border:"1px solid #2b3650",borderRadius:16,padding:18}}>
