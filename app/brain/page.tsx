@@ -48,6 +48,7 @@ export default function SuperBrain() {
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}}>
       {[[ "Status aplikasi",health],["Total konsep",String(items.length)],["Menunggu persetujuan",String(waiting)],["Disetujui",String(approved)]].map(([k,v])=><div key={k} style={{background:"#141c31",border:"1px solid #27324b",borderRadius:15,padding:17}}><div style={{fontSize:12,color:"#9eabc5"}}>{k}</div><strong style={{display:"block",fontSize:22,marginTop:10,color:"#f5bd4f"}}>{v}</strong></div>)}
     </section>
+    <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}><h2 style={{marginTop:0}}>Motion & Editing Studio</h2><p style={{color:"#aab4cc",fontSize:14}}>Susun gerakan tubuh, ekspresi wajah, kamera, pencahayaan, dan audio menjadi prompt produksi video.</p><a href="/motion" style={{display:"inline-block",marginTop:8,background:"#f5bd4f",color:"#211707",padding:"12px 16px",borderRadius:10,textDecoration:"none",fontWeight:800}}>Buka Motion & Editing Studio →</a></section>
     <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}>
       <h2 style={{marginTop:0}}>Rencana produksi harian</h2>
       <p style={{color:"#aab4cc",fontSize:14}}>Target: 3 video per hari. Buat paket dari Content Studio, periksa hasilnya di Antrean, lalu setujui secara manual.</p>
