@@ -72,7 +72,7 @@ export default function CreativeStudio() {
   }
   function makeTemplate() {
     const accent="#F4BC4D", bg="#111827";
-    const safe=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]||c));
+    const safe=(s:string)=>s.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;").split(String.fromCharCode(39)).join("&apos;");
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="${bg}"/><circle cx="930" cy="170" r="240" fill="${accent}" opacity=".13"/><rect x="68" y="72" width="944" height="1206" rx="36" fill="none" stroke="${accent}" stroke-width="4"/><text x="120" y="230" fill="${accent}" font-family="Arial" font-size="28" font-weight="bold" letter-spacing="6">${safe(platform.toUpperCase())} TEMPLATE</text><text x="120" y="540" fill="#FFFFFF" font-family="Arial" font-size="76" font-weight="bold">${safe(templateTitle)}</text><text x="120" y="650" fill="#D6D9E0" font-family="Arial" font-size="34">${safe(templateSubtitle)}</text><rect x="120" y="790" width="840" height="300" rx="22" fill="#263247" stroke="${accent}" stroke-width="2" stroke-dasharray="12 12"/><text x="540" y="950" text-anchor="middle" fill="#AAB4C5" font-family="Arial" font-size="30">AREA FOTO / VIDEO</text><text x="120" y="1180" fill="${accent}" font-family="Arial" font-size="25">BRAND / LOGO</text><text x="960" y="1180" text-anchor="end" fill="#FFFFFF" font-family="Arial" font-size="24">EDIT SESUAI KEBUTUHAN</text></svg>`;
     const blob=new Blob([svg],{type:"image/svg+xml"});
     const url=URL.createObjectURL(blob);setTemplateFile(url);
