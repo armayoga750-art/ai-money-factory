@@ -99,7 +99,7 @@ export async function POST(request: Request) {
         "Hilangkan duplikasi, koreksi pertentangan, tandai ketidakpastian, dan jangan mengarang tindakan eksternal.",
         "Kebijakan: proses internal boleh otomatis. Publikasi, pengiriman, pembayaran, penghapusan, deploy produksi, dan perubahan akun/data eksternal tetap memerlukan izin eksplisit pada saat tindakan tersebut dilakukan.",
         "Hasil spesialis: " + JSON.stringify(successes.map(x => ({provider:x.provider,model:x.model,result:x.output}))),
-        "Kembalikan JSON valid saja: {\\"module\\":[\\"nama modul\\"],\\"task_type\\":\\"jenis tugas\\",\\"result\\":\\"hasil gabungan\\",\\"quality_check\\":\\"evaluasi dan konsistensi\\",\\"needs_external_integration\\":false,\\"missing_integrations\\":[],\\"requires_approval\\":false,\\"next_step\\":\\"langkah berikutnya\\"}"
+        `Kembalikan JSON valid saja: {"module":["nama modul"],"task_type":"jenis tugas","result":"hasil gabungan","quality_check":"evaluasi dan konsistensi","needs_external_integration":false,"missing_integrations":[],"requires_approval":false,"next_step":"langkah berikutnya"}`
       ].join("\n");
       try {
         const combined = await callProvider(synthesizer.provider, getKey(synthesizer.provider)!, synthesisPrompt);
