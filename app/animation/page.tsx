@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 export default function AnimationStudio() {
   const [character, setCharacter] = useState("Ardi");
   const [prompt, setPrompt] = useState("Ardi berjalan mendekati kamera, tersenyum, melambaikan tangan, lalu berbicara dengan ekspresi wajah dan gerakan tangan yang alami. Latar desa Indonesia bergaya 3D kartun sinematik.");
-  const [duration, setDuration] = useState("8s");
+  const [duration, setDuration] = useState("15s");
   const [ratio, setRatio] = useState("9:16");
   const [imageData, setImageData] = useState("");
   const [imageName, setImageName] = useState("");
