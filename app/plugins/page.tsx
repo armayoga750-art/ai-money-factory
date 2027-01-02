@@ -27,7 +27,8 @@ export default function PluginsPage(){
   if(file.size>MAX_ZIP){setError("Ukuran ZIP maksimal 5 MB.");return;}
   setBusy(true);
   try{
-   const warnings:string[]=[];\n   let entryCount=0,declaredTotal=0;
+   const warnings:string[]=[];
+   let entryCount=0,declaredTotal=0;
    const archive=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter(info){
     if(info.name.endsWith("/"))return false;
     entryCount++;if(entryCount>MAX_FILES)throw new Error("ZIP berisi lebih dari 80 file.");
