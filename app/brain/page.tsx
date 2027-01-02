@@ -6,6 +6,11 @@ type Item = { id:string; title:string; approval?:string; status?:string };
 export default function SuperBrain() {
   const [items,setItems]=useState<Item[]>([]);
   const [health,setHealth]=useState("Memeriksa...");
+  const [command,setCommand]=useState("");
+  const [brainBusy,setBrainBusy]=useState(false);
+  const [brainError,setBrainError]=useState("");
+  const [brainResult,setBrainResult]=useState<any>(null);
+  const [brainHistory,setBrainHistory]=useState<any[]>([]);
   useEffect(()=>{
     try {
       const raw=localStorage.getItem("ai-money-factory-v2");
@@ -48,7 +53,31 @@ export default function SuperBrain() {
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}}>
       {[[ "Status aplikasi",health],["Total konsep",String(items.length)],["Menunggu persetujuan",String(waiting)],["Disetujui",String(approved)]].map(([k,v])=><div key={k} style={{background:"#141c31",border:"1px solid #27324b",borderRadius:15,padding:17}}><div style={{fontSize:12,color:"#9eabc5"}}>{k}</div><strong style={{display:"block",fontSize:22,marginTop:10,color:"#f5bd4f"}}>{v}</strong></div>)}
     </section>
-    <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}><h2 style={{marginTop:0}}>Motion & Editing Studio</h2><p style={{color:"#aab4cc",fontSize:14}}>Susun gerakan tubuh, ekspresi wajah, kamera, pencahayaan, dan audio menjadi prompt produksi video.</p><a href="/motion" style={{display:"inline-block",marginTop:8,background:"#f5bd4f",color:"#211707",padding:"12px 16px",borderRadius:10,textDecoration:"none",fontWeight:800}}>Buka Motion & Editing Studio →</a></section>
+    <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}>
+      <div style={{color:"#f5bd4f",fontSize:12,fontWeight:700,letterSpacing:1}}>SATU PINTU UNTUK SEMUA SPESIALIS</div>
+      <h2 style={{margin:"8px 0"}}>Perintah Super Brain</h2>
+      <p style={{color:"#aab4cc",fontSize:14,lineHeight:1.6}}>Tulis kebutuhan Anda. Super Brain akan memilih modul Konten, Desain, Marketing, Affiliate, Keuangan, Customer Service, Riset, Developer, Penerjemah, Otomatisasi, atau Motion & Editing.</p>
+      <textarea value={command} onChange={e=>setCommand(e.target.value)} placeholder="Contoh: Buat strategi konten 7 hari, siapkan naskah video, prompt visual, dan caption..." style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:13,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",fontSize:14}}/>
+      <button disabled={brainBusy||!command.trim()} onClick={async()=>{
+        setBrainBusy(true);setBrainError("");setBrainResult(null);
+        try{
+          const res=await fetch("/api/brain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:command,history:brainHistory})});
+          const data=await res.json();if(!res.ok)throw new Error(data.error||"Super Brain gagal.");
+          setBrainResult(data);setBrainHistory(old=>[...old,{user:command,result:data.result,module:data.module}].slice(-8));setCommand("");
+        }catch(e){setBrainError(e instanceof Error?e.message:"Koneksi gagal.");}
+        finally{setBrainBusy(false);}
+      }} style={{marginTop:12,padding:"13px 18px",border:0,borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:800}}>{brainBusy?"Super Brain sedang bekerja...":"Jalankan perintah →"}</button>
+      {brainError&&<p style={{color:"#ff9b9b"}}>{brainError}</p>}
+      {brainResult&&<article style={{marginTop:16,padding:15,background:"#0d1426",border:"1px solid #35415c",borderRadius:12}}>
+        <div style={{fontSize:12,color:"#f5bd4f"}}>MODUL TERPILIH: {(brainResult.module||[]).join(" · ")}</div>
+        <h3 style={{marginBottom:8}}>Hasil kerja</h3><p style={{whiteSpace:"pre-wrap",lineHeight:1.65,color:"#e5e9f2"}}>{brainResult.result}</p>
+        <div style={{borderTop:"1px solid #2b3650",paddingTop:10,marginTop:12,fontSize:13,color:"#aab4cc"}}><b>Pemeriksaan:</b> {brainResult.quality_check}</div>
+        {brainResult.needs_external_integration&&<p style={{fontSize:13,color:"#f5bd4f"}}>Integrasi eksternal yang masih dibutuhkan: {(brainResult.missing_integrations||[]).join(", ")||"lihat instruksi hasil."}</p>}
+        <p style={{fontSize:13,color:brainResult.requires_approval?"#ffcf75":"#8ee0ad"}}>{brainResult.requires_approval?"Menunggu persetujuan sebelum tindakan penting.":"Tidak ada tindakan eksternal yang dijalankan."}</p>
+        <p style={{fontSize:13,color:"#aab4cc"}}><b>Langkah berikutnya:</b> {brainResult.next_step}</p>
+      </article>}
+    </section>
+        <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}><h2 style={{marginTop:0}}>Motion & Editing Studio</h2><p style={{color:"#aab4cc",fontSize:14}}>Susun gerakan tubuh, ekspresi wajah, kamera, pencahayaan, dan audio menjadi prompt produksi video.</p><a href="/motion" style={{display:"inline-block",marginTop:8,background:"#f5bd4f",color:"#211707",padding:"12px 16px",borderRadius:10,textDecoration:"none",fontWeight:800}}>Buka Motion & Editing Studio →</a></section>
     <section style={{marginTop:24,background:"#141c31",border:"1px solid #27324b",borderRadius:16,padding:20}}>
       <h2 style={{marginTop:0}}>Rencana produksi harian</h2>
       <p style={{color:"#aab4cc",fontSize:14}}>Target: 3 video per hari. Buat paket dari Content Studio, periksa hasilnya di Antrean, lalu setujui secara manual.</p>
