@@ -12,7 +12,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const prompt = String(body.prompt || "").trim().slice(0, 6000);
     const character = String(body.character || "Ardi").trim().slice(0, 100);
-    const duration = ["6s", "8s", "10s", "15s"].includes(String(body.duration)) ? String(body.duration) : "8s";
+    const requestedDuration = ["15s", "30s", "45s", "60s", "90s"].includes(String(body.duration)) ? String(body.duration) : "15s";
+    const duration = requestedDuration === "15s" ? "15s" : "15s";
     const aspectRatio = body.aspectRatio === "16:9" ? "16:9" : "9:16";
     if (!prompt) return NextResponse.json({ error: "Isi adegan animasi terlebih dahulu." }, { status: 400 });
 
