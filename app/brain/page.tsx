@@ -45,7 +45,7 @@ export default function SuperBrain() {
   ];
   return <main style={{maxWidth:1050,margin:"auto",padding:"24px 16px 60px",color:"#f4f5fb",fontFamily:"Arial,sans-serif"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-      <a href="/" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:800}}>← AI MONEY FACTORY</a>
+      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:800}}>← Dashboard</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/animation" style={{color:"#f5bd4f"}}>Animasi</a><a href="/youtube-create" style={{color:"#f5bd4f"}}>YouTube Create</a></nav>
       <span style={{border:"1px solid #3b4965",borderRadius:30,padding:"8px 12px",fontSize:12}}>SUPER BRAIN MANAGER</span>
     </header>
     <section style={{padding:"34px 0 20px"}}>
