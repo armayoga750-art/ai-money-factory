@@ -27,7 +27,7 @@ export default function PluginsPage(){
   if(file.size>MAX_ZIP){setError("Ukuran ZIP maksimal 5 MB.");return;}
   setBusy(true);
   try{
-   let entryCount=0,declaredTotal=0;
+   const warnings:string[]=[];\n   let entryCount=0,declaredTotal=0;
    const archive=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter(info){
     if(info.name.endsWith("/"))return false;
     entryCount++;if(entryCount>MAX_FILES)throw new Error("ZIP berisi lebih dari 80 file.");
@@ -47,7 +47,7 @@ export default function PluginsPage(){
    const skillPaths=paths.filter(p=>p.split("/").pop()?.toLowerCase()==="skill.md");
    if(!skillPaths.length)throw new Error("Tidak ditemukan SKILL.md. ZIP skill perlu memiliki file SKILL.md di folder utamanya atau subfolder.");
    if(skillPaths.length>1)throw new Error("Ditemukan lebih dari satu SKILL.md. Pisahkan setiap skill menjadi satu ZIP agar tidak tertukar.");
-   let total=0;const files:{path:string;size:number}[]=[];const warnings:string[]=[];let skillMd="";
+   let total=0;const files:{path:string;size:number}[]=[];let skillMd="";
    for(const path of paths){
     const bytes=archive[path];total+=bytes.length;if(total>MAX_TOTAL)throw new Error("Total isi ZIP setelah dibuka maksimal 350 KB.");
     const ext=path.split(".").pop()?.toLowerCase()||"";
