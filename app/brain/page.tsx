@@ -55,6 +55,17 @@ export default function SuperBrain() {
       <h1 style={{fontSize:"clamp(32px,6vw,52px)",margin:"12px 0"}}>Super Brain <span style={{color:"#f5bd4f"}}>Manager</span></h1>
       <p style={{color:"#aab4cc",lineHeight:1.6,maxWidth:680}}>Pusat kendali yang menjalankan AI tersedia secara paralel, menggabungkan hasil, dan mengevaluasi kualitas. Proses berpikir dan produksi internal berjalan otomatis; tindakan eksternal penting tetap dilindungi.</p>
     </section>
+    <section style={{margin:"10px 0 22px",background:"#17243a",border:"1px solid #53708f",borderRadius:16,padding:18}}>
+      <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}>
+        <strong style={{color:"#8ee0ad"}}>✓ Skill bawaan GGC aktif — GPT + Gemini + Claude</strong>
+        <span style={{fontSize:11,color:"#aab4cc"}}>Edisi 2.0 · diterapkan otomatis pada tugas relevan</span>
+      </div>
+      <p style={{fontSize:13,color:"#d5deed",lineHeight:1.6,marginBottom:10}}>Super Brain membagi pekerjaan: GPT mengatur naskah dan QA, Gemini menangani rancangan audio/TTS serta timestamp jika didukung, Claude menangani arahan teknis visual dan implementasi jika runtime tersedia.</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:8}}>
+        {[[ "1 · GPT","Analisis, naskah, orkestrasi, QA"],["2 · Gemini","Audio/TTS dan timestamp bila tersedia"],["3 · Claude","Scene, animasi, implementasi bila tersedia"],["4 · Evaluator","Validasi input, output, dan bukti hasil"]].map(([name,desc])=><div key={name} style={{background:"#0d1426",borderRadius:10,padding:11}}><b style={{fontSize:12,color:"#f5bd4f"}}>{name}</b><div style={{fontSize:11,color:"#aab4cc",lineHeight:1.5,marginTop:5}}>{desc}</div></div>)}
+      </div>
+      <p style={{fontSize:11,color:"#ffcf75",lineHeight:1.5,marginBottom:0}}>Catatan: skill sudah tertanam pada Super Brain. TTS, timestamp otomatis, render video, dan eksekusi kode tetap bergantung pada API/tool khusus yang benar-benar terhubung; sistem tidak akan mengklaim hasil yang belum dibuat.</p>
+    </section>
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}}>
       {[[ "Status aplikasi",health],["Total konsep",String(items.length)],["Menunggu persetujuan",String(waiting)],["Disetujui",String(approved)]].map(([k,v])=><div key={k} style={{background:"#141c31",border:"1px solid #27324b",borderRadius:15,padding:17}}><div style={{fontSize:12,color:"#9eabc5"}}>{k}</div><strong style={{display:"block",fontSize:22,marginTop:10,color:"#f5bd4f"}}>{v}</strong></div>)}
     </section>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { GGC_SKILL } from "../../../lib/ai/ggc-skill";
 
 export const runtime = "nodejs";
 
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
     if(!order.length)return NextResponse.json({error:"Belum ada API key AI yang terpasang. Tambahkan GEMINI_API_KEY atau ANTHROPIC_API_KEY di Vercel."},{status:503});
     const prompt=[
       "Anda adalah SUPER BRAIN, pusat orkestrasi AI Money Factory. Pilih satu atau beberapa spesialis dari: "+MODULES.join("; ")+".",
+      "SKILL BAWAAN GGC WAJIB DITERAPKAN PADA SETIAP TUGAS YANG RELEVAN:\\n" + GGC_SKILL,
       "Peran: Manager AI, Specialist AI, Memory AI (hanya konteks yang diberikan), Evaluator AI, Business AI, Safety Controller.",
       "Gunakan riwayat hanya sebagai konteks. Jangan mengaku menjalankan layanan, tool, edit media, membuat gambar/video, mengunggah, mengirim, membayar, mengubah akun, deploy atau mengeksekusi kode kecuali tool eksternal benar-benar dipanggil.",
       "Jika tugas membutuhkan layanan lain yang belum terhubung, sebutkan dengan jelas. Jangan mengarang hasil pencarian terkini.",
@@ -73,7 +75,14 @@ export async function POST(request: Request) {
     const attempts = await Promise.allSettled(order.map(async provider => {
       const key = getKey(provider);
       if (!key) throw new Error(provider + ": API key tidak tersedia");
-      const specialistPrompt = prompt + "\n\nAnda adalah salah satu model spesialis dalam tim Super Brain. Kerjakan tugas sebaik mungkin secara mandiri. Kembalikan JSON sesuai format yang diminta. Jangan mengklaim tindakan eksternal yang tidak dilakukan.";
+      const roleInstruction = provider === "gemini"
+        ? "PERAN PROVIDER: GEMINI. Prioritaskan desain audio/TTS, identitas suara, emosi, tempo, transkrip dan timestamp HANYA bila fitur khusus tersedia. Untuk tugas non-audio, bantu sebagai spesialis umum. Jangan mengarang audio atau timestamp."
+        : provider === "claude"
+        ? "PERAN PROVIDER: CLAUDE. Prioritaskan technical direction dan produksi visual: audit input/dependensi, scene, timeline, kamera, material, lighting, animasi, integrasi audio/subtitle, implementasi hanya bila runtime/tool coding tersedia. Jangan klaim render atau perubahan file tanpa bukti."
+        : provider === "openai"
+        ? "PERAN PROVIDER: GPT. Bertindak sebagai orchestrator utama: analisis kebutuhan, source of truth, naskah/storyboard, pembagian tugas, konsolidasi, dan quality control."
+        : "PERAN PROVIDER: SPECIALIST CADANGAN. Kerjakan bagian tugas sesuai kemampuan model dan jelaskan batasan.";
+      const specialistPrompt = prompt + "\n\n" + roleInstruction + "\n\nKerjakan tahap spesialis secara mandiri. Kembalikan JSON sesuai format. Jangan mengklaim tindakan eksternal yang tidak dilakukan."
       const raw = await callProvider(provider, key, specialistPrompt);
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.result !== "string" || !Array.isArray(parsed.module)) {
@@ -92,7 +101,7 @@ export async function POST(request: Request) {
     }
 
     // One healthy model consolidates and evaluates the parallel specialist results.
-    const synthesizer = successes.find(x => x.provider === requested) || successes[0];
+    const synthesizer = successes.find(x => x.provider === "openai") || successes.find(x => x.provider === requested) || successes[0];
     let finalResult = synthesizer.output;
     if (successes.length > 1) {
       const synthesisPrompt = [
