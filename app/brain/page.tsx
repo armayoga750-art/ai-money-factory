@@ -12,13 +12,15 @@ export default function SuperBrain() {
   const [brainResult,setBrainResult]=useState<any>(null);
   const [brainHistory,setBrainHistory]=useState<any[]>([]);
   const [provider,setProvider]=useState("auto");
-  const [providerInfo,setProviderInfo]=useState<any[]>([]);\n  const [activeSkills,setActiveSkills]=useState<any[]>([]);
+  const [providerInfo,setProviderInfo]=useState<any[]>([]);
+  const [activeSkills,setActiveSkills]=useState<any[]>([]);
   useEffect(()=>{
     try {
       const raw=localStorage.getItem("ai-money-factory-v2");
       if(raw) setItems(JSON.parse(raw));
     } catch {}
-    try { const saved=JSON.parse(localStorage.getItem("amf-imported-skills-v1")||"[]"); setActiveSkills(Array.isArray(saved)?saved.filter((s:any)=>s.enabled&&typeof s.skillMd==="string").map((s:any)=>({name:s.name,skillMd:s.skillMd.slice(0,12000)})).slice(0,8):[]); } catch {}\n    fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));
+    try { const saved=JSON.parse(localStorage.getItem("amf-imported-skills-v1")||"[]"); setActiveSkills(Array.isArray(saved)?saved.filter((s:any)=>s.enabled&&typeof s.skillMd==="string").map((s:any)=>({name:s.name,skillMd:s.skillMd.slice(0,12000)})).slice(0,8):[]); } catch {}
+    fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));
     fetch("/api/providers").then(r=>r.ok?r.json():null).then(d=>{if(d?.providers)setProviderInfo(d.providers)}).catch(()=>{});
   },[]);
   const waiting=items.filter(x=>x.approval==="Menunggu").length;
