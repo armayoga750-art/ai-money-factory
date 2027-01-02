@@ -10,7 +10,7 @@ export default function AudioVideoStudio() {
   const [voice,setVoice]=useState("Kore");
   const [voiceStyle,setVoiceStyle]=useState("Narator laki-laki dewasa Indonesia, hangat, santai, lucu, ekspresif, artikulasi jelas, tempo sedang.");
   const [character,setCharacter]=useState("Ardi");
-  const [duration,setDuration]=useState("15s");
+  const [duration,setDuration]=useState("30s");
   const [imageData,setImageData]=useState("");
   const [imageName,setImageName]=useState("");
   const [audioUrl,setAudioUrl]=useState("");
@@ -73,14 +73,18 @@ export default function AudioVideoStudio() {
     throw new Error("Render masih berjalan lebih lama dari batas tunggu. Coba periksa lagi di halaman Animasi.");
   }
 
-  async function renderCombined(audio:Blob,video:Blob) {
+  async function renderCombined(audio:Blob,video:Blob,targetDuration:string) {
     const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
     if(!mime)throw new Error("Browser ini belum mendukung render gabungan WebM. Buka aplikasi melalui Chrome terbaru.");
     const audioContext=new AudioContext();
     const audioBytes=await audio.arrayBuffer();
     const audioBuffer=await audioContext.decodeAudioData(audioBytes.slice(0));
+    const requestedSeconds=Math.max(15,Math.min(90,parseInt(targetDuration,10)||30));
+    const finalLength=Math.max(audioBuffer.length,Math.ceil(requestedSeconds*audioBuffer.sampleRate));
+    const extendedBuffer=audioContext.createBuffer(audioBuffer.numberOfChannels,finalLength,audioBuffer.sampleRate);
+    for(let channel=0;channel<audioBuffer.numberOfChannels;channel++) extendedBuffer.copyToChannel(audioBuffer.getChannelData(channel),channel);
     const source=audioContext.createBufferSource();
-    source.buffer=audioBuffer;
+    source.buffer=extendedBuffer;
     const destination=audioContext.createMediaStreamDestination();
     source.connect(destination);
     const videoElement=document.createElement("video");
@@ -129,7 +133,7 @@ export default function AudioVideoStudio() {
       setStatus("2/3 Membuat dan merender video…");
       const video=await createVideo();
       setStatus("3/3 Menggabungkan audio + video…");
-      const combined=await renderCombined(audio,video);
+      const combined=await renderCombined(audio,video,duration);
       setFinalUrl(URL.createObjectURL(combined));
       setStatus("Selesai! Audio dan video sudah menjadi satu file.");
     } catch(e) {
@@ -162,8 +166,8 @@ export default function AudioVideoStudio() {
         <input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>chooseImage(e.target.files?.[0])} style={field}/>
         {imageName&&<p style={muted}>Referensi: {imageName}</p>}
         <label style={label}>Durasi klip video</label>
-        <select value={duration} onChange={e=>setDuration(e.target.value)} style={field}><option value="6s">6 detik</option><option value="8s">8 detik</option><option value="10s">10 detik</option><option value="15s">15 detik</option></select>
-        <p style={muted}>Durasi klip mengikuti pilihan 6–15 detik yang tersedia pada integrasi video saat ini. Suara yang lebih panjang akan dipasangkan dengan pengulangan klip.</p>
+        <select value={duration} onChange={e=>setDuration(e.target.value)} style={field}><option value="15s">15 detik</option><option value="30s">30 detik</option><option value="45s">45 detik</option><option value="60s">60 detik</option><option value="90s">90 detik</option></select>
+        <p style={muted}>Video AI membuat klip visual hingga 15 detik, lalu mengulang klip untuk mencapai durasi akhir. Jika narasi lebih pendek, sisa durasi berupa video tanpa suara.</p>
       </section>
       <button disabled={busy||!script.trim()||!scene.trim()} onClick={makeAll} style={{...primary,opacity:busy?.65:1}}>{busy?"Sedang produksi…":"▶ BUAT AUDIO + RENDER VIDEO"}</button>
       {status&&<p style={{color:"#7045d8",lineHeight:1.6}}>{status}</p>}
