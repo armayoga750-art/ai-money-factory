@@ -158,3 +158,6 @@ label,.video label,.video p,.video li{color:#c2bdcc}
 .approval,.approval-note{background:#241e32;color:#d6c8fa;border-color:#40345a}
 .clean-footer,.home-footer{color:#777282}
 @media(prefers-color-scheme:light){html,body{color-scheme:dark}}
+
+.clean-step{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border:1px solid #51416f;border-radius:8px;color:#cbb8ff;background:#282137;font-size:10px;font-weight:800;letter-spacing:.3px}
+.clean-item{gap:10px}
