@@ -36,7 +36,7 @@ export default function MotionStudio() {
   async function copy(){try{await navigator.clipboard.writeText(result);alert("Prompt berhasil disalin.");}catch{alert("Salin teks secara manual.");}}
   return <main style={{minHeight:"100vh",background:"#0b1020",color:"#f5f6fb",fontFamily:"Arial,sans-serif",padding:"22px 15px 60px"}}>
     <div style={{maxWidth:980,margin:"auto"}}>
-      <a href="/brain" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:700}}>← Kembali ke Super Brain</a>
+      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/" style={{color:"#f5bd4f"}}>← Dashboard</a><a href="/brain" style={{color:"#f5bd4f"}}>Super Brain</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/animation" style={{color:"#f5bd4f"}}>Animasi</a><a href="/youtube-create" style={{color:"#f5bd4f"}}>YouTube Create</a></nav>
       <div style={{marginTop:30,color:"#f5bd4f",fontSize:12,letterSpacing:2,fontWeight:700}}>AI MONEY FACTORY · MOTION & EDIT</div>
       <h1 style={{fontSize:"clamp(30px,6vw,48px)",margin:"10px 0"}}>Motion & Editing Studio</h1>
       <p style={{color:"#aab4cc",lineHeight:1.6}}>Susun gerakan karakter, arahan kamera, pencahayaan, visual, dan audio menjadi prompt produksi yang terstruktur.</p>
