@@ -18,10 +18,7 @@ export default function SuperBrain() {
   const modules=[
     ["Content Studio","Aktif","Membuat 3 konsep video dari topik atau materi."],
     ["Antrean & Persetujuan","Aktif","Meninjau dan menyetujui konten sebelum dipakai."],
-    ["Video animasi dasar","Aktif","Membuat video WebM sederhana tanpa suara di browser."],
-    ["Suara AI otomatis","Belum tersedia","Belum terhubung ke layanan text-to-speech."],
-    ["Upload otomatis ke media sosial","Belum tersedia","Belum ada koneksi akun atau penerbitan otomatis."],
-    ["Analitik performa & pembelajaran","Dalam pengembangan","Belum menerima data performa dari platform."]
+    ["Video animasi dasar","Aktif","Membuat video WebM sederhana tanpa suara di browser."]
   ];
   return <main style={{maxWidth:1050,margin:"auto",padding:"24px 16px 60px",color:"#f4f5fb",fontFamily:"Arial,sans-serif"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
@@ -50,6 +47,6 @@ export default function SuperBrain() {
         </article>)}
       </div>
     </section>
-    <p style={{color:"#78849e",fontSize:12,marginTop:28}}>Catatan: antrean konten tersimpan di browser perangkat. Modul yang belum tersedia ditandai dengan jelas dan tidak dianggap sudah berjalan.</p>
+    <p style={{color:"#78849e",fontSize:12,marginTop:28}}>Catatan: antrean konten tersimpan di browser perangkat. Menu hanya menampilkan fitur yang sudah tersedia; fitur lain akan ditambahkan setelah benar-benar siap digunakan.</p>
   </main>;
 }
