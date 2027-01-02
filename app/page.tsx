@@ -28,7 +28,7 @@ export default function Home() {
         <div style={{fontSize:12,letterSpacing:2,color:"#f5bd4f",fontWeight:800}}>ONE AI WORKSPACE · SATU APLIKASI</div>
         <h1 style={{fontSize:"clamp(34px,7vw,58px)",lineHeight:1.05,margin:"12px 0"}}>Semua alat AI.<br/><span style={{color:"#f5bd4f"}}>Satu pusat kendali.</span></h1>
         <p style={{color:"#aab4cc",maxWidth:700,lineHeight:1.7}}>Mulai dari Creative Studio untuk membuat video, karakter, audio, dan template dengan panduan sederhana. Super Brain menjadi pusat kendali untuk pekerjaan lintas AI.</p>
-        <a href="/brain" style={{display:"inline-block",marginTop:10,padding:"14px 20px",borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:900,textDecoration:"none"}}>Mulai membuat di Creative Studio →</a>
+        <a href="/studio" style={{display:"inline-block",marginTop:10,padding:"14px 20px",borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:900,textDecoration:"none"}}>Mulai membuat di Creative Studio →</a>
       </section>
       <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:13}}>
         {cards.map(c=><a key={c.href} href={c.href} style={{display:"block",textDecoration:"none",color:"inherit",background:"#141c31",border:"1px solid #2b3650",borderRadius:16,padding:18}}>
