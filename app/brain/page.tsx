@@ -12,13 +12,13 @@ export default function SuperBrain() {
   const [brainResult,setBrainResult]=useState<any>(null);
   const [brainHistory,setBrainHistory]=useState<any[]>([]);
   const [provider,setProvider]=useState("auto");
-  const [providerInfo,setProviderInfo]=useState<any[]>([]);
+  const [providerInfo,setProviderInfo]=useState<any[]>([]);\n  const [activeSkills,setActiveSkills]=useState<any[]>([]);
   useEffect(()=>{
     try {
       const raw=localStorage.getItem("ai-money-factory-v2");
       if(raw) setItems(JSON.parse(raw));
     } catch {}
-    fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));
+    try { const saved=JSON.parse(localStorage.getItem("amf-imported-skills-v1")||"[]"); setActiveSkills(Array.isArray(saved)?saved.filter((s:any)=>s.enabled&&typeof s.skillMd==="string").map((s:any)=>({name:s.name,skillMd:s.skillMd.slice(0,12000)})).slice(0,8):[]); } catch {}\n    fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));
     fetch("/api/providers").then(r=>r.ok?r.json():null).then(d=>{if(d?.providers)setProviderInfo(d.providers)}).catch(()=>{});
   },[]);
   const waiting=items.filter(x=>x.approval==="Menunggu").length;
@@ -45,7 +45,7 @@ export default function SuperBrain() {
   ];
   return <main style={{maxWidth:1050,margin:"auto",padding:"24px 16px 60px",color:"#f4f5fb",fontFamily:"Arial,sans-serif"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/studio" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:700}}>Creative Studio</a><a href="/" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:800}}>← Dashboard</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/animation" style={{color:"#f5bd4f"}}>Animasi</a><a href="/youtube-create" style={{color:"#f5bd4f"}}>YouTube Create</a></nav>
+      <nav style={{display:"flex",gap:12,flexWrap:"wrap"}}><a href="/plugins" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:700}}>Plugin & Skill</a><a href="/studio" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:700}}>Creative Studio</a><a href="/" style={{color:"#f5bd4f",textDecoration:"none",fontWeight:800}}>← Dashboard</a><a href="/content" style={{color:"#f5bd4f"}}>Content</a><a href="/motion" style={{color:"#f5bd4f"}}>Motion</a><a href="/animation" style={{color:"#f5bd4f"}}>Animasi</a><a href="/youtube-create" style={{color:"#f5bd4f"}}>YouTube Create</a></nav>
       <span style={{border:"1px solid #3b4965",borderRadius:30,padding:"8px 12px",fontSize:12}}>SUPER BRAIN MANAGER</span>
     </header>
     <section style={{padding:"34px 0 20px"}}>
@@ -60,11 +60,11 @@ export default function SuperBrain() {
       <div style={{color:"#f5bd4f",fontSize:12,fontWeight:700,letterSpacing:1}}>SATU PINTU UNTUK SEMUA SPESIALIS</div>
       <h2 style={{margin:"8px 0"}}>Perintah Super Brain</h2>
       <p style={{color:"#aab4cc",fontSize:14,lineHeight:1.6}}>Tulis kebutuhan Anda. Super Brain menjalankan semua penyedia AI yang API key-nya tersedia secara paralel, lalu menyatukan dan memeriksa hasilnya. Modul spesialis akan diaktifkan bertahap sesuai integrasi nyata.</p>
-      <label style={{display:"block",fontSize:13,color:"#b9c3d8",margin:"10px 0 6px"}}>Mesin AI untuk menjalankan tugas</label><select value={provider} onChange={e=>setProvider(e.target.value)} style={{boxSizing:"border-box",width:"100%",padding:12,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",marginBottom:10}}><option value="auto">Otomatis — pilih AI tersedia + cadangan</option><option value="gemini">Google Gemini / AI Studio</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter — model multi-provider</option><option value="groq">Groq</option></select><div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:12}}>{providerInfo.map(p=><span key={p.id} style={{fontSize:11,padding:"6px 9px",borderRadius:20,border:"1px solid "+(p.connected?"#3b7657":"#4b5873"),color:p.connected?"#8ee0ad":"#aab4cc"}}>{p.name}: {p.connected?"API terpasang":"belum terhubung"}</span>)}</div><textarea value={command} onChange={e=>setCommand(e.target.value)} placeholder="Contoh: Buat strategi konten 7 hari, siapkan naskah video, prompt visual, dan caption..." style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:13,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",fontSize:14}}/>
+      <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap",fontSize:12,color:"#aab4cc",margin:"8px 0 12px"}}><span>Skill aktif: {activeSkills.length}</span><a href="/plugins" style={{color:"#f5bd4f"}}>Kelola / tambah skill ZIP →</a></div><label style={{display:"block",fontSize:13,color:"#b9c3d8",margin:"10px 0 6px"}}>Mesin AI untuk menjalankan tugas</label><select value={provider} onChange={e=>setProvider(e.target.value)} style={{boxSizing:"border-box",width:"100%",padding:12,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",marginBottom:10}}><option value="auto">Otomatis — pilih AI tersedia + cadangan</option><option value="gemini">Google Gemini / AI Studio</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter — model multi-provider</option><option value="groq">Groq</option></select><div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:12}}>{providerInfo.map(p=><span key={p.id} style={{fontSize:11,padding:"6px 9px",borderRadius:20,border:"1px solid "+(p.connected?"#3b7657":"#4b5873"),color:p.connected?"#8ee0ad":"#aab4cc"}}>{p.name}: {p.connected?"API terpasang":"belum terhubung"}</span>)}</div><textarea value={command} onChange={e=>setCommand(e.target.value)} placeholder="Contoh: Buat strategi konten 7 hari, siapkan naskah video, prompt visual, dan caption..." style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:13,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",fontSize:14}}/>
       <button disabled={brainBusy||!command.trim()} onClick={async()=>{
         setBrainBusy(true);setBrainError("");setBrainResult(null);
         try{
-          const res=await fetch("/api/brain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:command,history:brainHistory,provider})});
+          const res=await fetch("/api/brain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:command,history:brainHistory,provider,skills:activeSkills})});
           const data=await res.json();if(!res.ok)throw new Error(data.error||"Super Brain gagal.");
           setBrainResult(data);setBrainHistory(old=>[...old,{user:command,result:data.result,module:data.module}].slice(-8));setCommand("");
         }catch(e){setBrainError(e instanceof Error?e.message:"Koneksi gagal.");}
