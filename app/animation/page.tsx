@@ -86,7 +86,7 @@ export default function AnimationStudio() {
       {error && <p style={{ color: "#ff9b9b", lineHeight: 1.5 }}>{error}</p>}
       {videoUrl && <section style={panel}><h2 style={{ fontSize: 19 }}>Hasil animasi</h2><video controls playsInline src={videoUrl} style={{ width: "100%", borderRadius: 12, background: "#000" }} /><a href={videoUrl} download="animasi-ai-money-factory.mp4" style={{ ...primary, display: "block", textAlign: "center", textDecoration: "none", marginTop: 12 }}>Unduh video MP4</a></section>}
       <p style={{ color: "#8792aa", fontSize: 12, lineHeight: 1.6, marginTop: 18 }}>Model: {model}. Pembuatan video memakai kuota/kredit Google dan dapat dikenakan biaya. Gambar referensi membantu mengarahkan karakter, tetapi hasil tidak dijamin identik 100%.</p>
-      <p><a href="https://flow.google/" target="_blank" rel="noreferrer" style={{ color: "#aab4cc" }}>Buka Google Flow resmi ↗</a></p>
+      <p><a href="/youtube-create" style={{ display: "block", marginTop: 14, padding: 14, borderRadius: 11, background: "#202b43", color: "#f5bd4f", textAlign: "center", fontWeight: 800, textDecoration: "none" }}>Lanjut edit & siapkan upload di YouTube Create →</a>\n      <a href="https://flow.google/" target="_blank" rel="noreferrer" style={{ color: "#aab4cc" }}>Buka Google Flow resmi ↗</a></p>
     </div>
   </main>;
 }
