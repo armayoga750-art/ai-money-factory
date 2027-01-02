@@ -1,4 +1,5 @@
-const cards = [\n  { title: "Plugin & Skill Manager", desc: "Impor skill ZIP milik Anda, tinjau isi, lalu aktifkan untuk menambah kemampuan Super Brain.", href: "/plugins", tag: "TAMBAH KEMAMPUAN", state: "ZIP skill importer" },
+const cards = [
+  { title: "Plugin & Skill Manager", desc: "Impor skill ZIP milik Anda, tinjau isi, lalu aktifkan untuk menambah kemampuan Super Brain.", href: "/plugins", tag: "TAMBAH KEMAMPUAN", state: "ZIP skill importer" },
   { title: "Creative Studio", desc: "Cara termudah membuat video, karakter AI, audio narasi, serta bahan template Canva dan CapCut.", href: "/studio", tag: "MULAI DI SINI", state: "Panduan langkah demi langkah" },
   { title: "Super Brain", desc: "Pusat perintah untuk mengatur AI, menggabungkan hasil beberapa model, dan mengevaluasi pekerjaan.", href: "/brain", tag: "PUSAT KENDALI", state: "Aktif" },
   { title: "Content Studio", desc: "Buat 3 paket konten, susun naskah, prompt visual, caption, dan antrean persetujuan.", href: "/content", tag: "PRODUKSI KONTEN", state: "Aktif" },
