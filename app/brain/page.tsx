@@ -10,13 +10,16 @@ export default function SuperBrain() {
   const [brainBusy,setBrainBusy]=useState(false);
   const [brainError,setBrainError]=useState("");
   const [brainResult,setBrainResult]=useState<any>(null);
-  const [brainHistory,setBrainHistory]=useState<any[]>([]);\n  const [provider,setProvider]=useState("auto");\n  const [providerInfo,setProviderInfo]=useState<any[]>([]);
+  const [brainHistory,setBrainHistory]=useState<any[]>([]);
+  const [provider,setProvider]=useState("auto");
+  const [providerInfo,setProviderInfo]=useState<any[]>([]);
   useEffect(()=>{
     try {
       const raw=localStorage.getItem("ai-money-factory-v2");
       if(raw) setItems(JSON.parse(raw));
     } catch {}
-    fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));\n    fetch("/api/providers").then(r=>r.ok?r.json():null).then(d=>{if(d?.providers)setProviderInfo(d.providers)}).catch(()=>{});
+    fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));
+    fetch("/api/providers").then(r=>r.ok?r.json():null).then(d=>{if(d?.providers)setProviderInfo(d.providers)}).catch(()=>{});
   },[]);
   const waiting=items.filter(x=>x.approval==="Menunggu").length;
   const approved=items.filter(x=>x.approval==="Disetujui").length;
