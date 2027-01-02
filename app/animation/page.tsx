@@ -22,7 +22,7 @@ export default function AnimationStudio() {
     const savedTheme = sessionStorage.getItem("amf-creative-theme");
     if (savedImage) { setImageData(savedImage); setImageName("Karakter dari Creative Studio"); }
     if (savedName) setCharacter(savedName);
-    if (savedTheme) setPrompt(current => current + "\\nGaya visual yang dipilih: " + savedTheme + ".");
+    if (savedTheme) setPrompt(current => current + "\nGaya visual yang dipilih: " + savedTheme + ".");
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, []);
 
