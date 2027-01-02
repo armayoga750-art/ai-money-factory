@@ -11,12 +11,15 @@ export default function SuperBrain() {
   const [brainError,setBrainError]=useState("");
   const [brainResult,setBrainResult]=useState<any>(null);
   const [brainHistory,setBrainHistory]=useState<any[]>([]);
+  const [provider,setProvider]=useState("auto");
+  const [providerInfo,setProviderInfo]=useState<any[]>([]);
   useEffect(()=>{
     try {
       const raw=localStorage.getItem("ai-money-factory-v2");
       if(raw) setItems(JSON.parse(raw));
     } catch {}
     fetch("/api/health").then(r=>r.ok?setHealth("Online"):setHealth("Perlu pemeriksaan")).catch(()=>setHealth("Tidak terhubung"));
+    fetch("/api/providers").then(r=>r.ok?r.json():null).then(d=>{if(d?.providers)setProviderInfo(d.providers)}).catch(()=>{});
   },[]);
   const waiting=items.filter(x=>x.approval==="Menunggu").length;
   const approved=items.filter(x=>x.approval==="Disetujui").length;
@@ -57,11 +60,11 @@ export default function SuperBrain() {
       <div style={{color:"#f5bd4f",fontSize:12,fontWeight:700,letterSpacing:1}}>SATU PINTU UNTUK SEMUA SPESIALIS</div>
       <h2 style={{margin:"8px 0"}}>Perintah Super Brain</h2>
       <p style={{color:"#aab4cc",fontSize:14,lineHeight:1.6}}>Tulis kebutuhan Anda. Super Brain akan memilih modul Konten, Desain, Marketing, Affiliate, Keuangan, Customer Service, Riset, Developer, Penerjemah, Otomatisasi, atau Motion & Editing.</p>
-      <textarea value={command} onChange={e=>setCommand(e.target.value)} placeholder="Contoh: Buat strategi konten 7 hari, siapkan naskah video, prompt visual, dan caption..." style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:13,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",fontSize:14}}/>
+      <label style={{display:"block",fontSize:13,color:"#b9c3d8",margin:"10px 0 6px"}}>Mesin AI untuk menjalankan tugas</label><select value={provider} onChange={e=>setProvider(e.target.value)} style={{boxSizing:"border-box",width:"100%",padding:12,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",marginBottom:10}}><option value="auto">Otomatis — pilih AI tersedia + cadangan</option><option value="gemini">Google Gemini / AI Studio</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter — model multi-provider</option><option value="groq">Groq</option></select><div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:12}}>{providerInfo.map(p=><span key={p.id} style={{fontSize:11,padding:"6px 9px",borderRadius:20,border:"1px solid "+(p.connected?"#3b7657":"#4b5873"),color:p.connected?"#8ee0ad":"#aab4cc"}}>{p.name}: {p.connected?"API terpasang":"belum terhubung"}</span>)}</div><textarea value={command} onChange={e=>setCommand(e.target.value)} placeholder="Contoh: Buat strategi konten 7 hari, siapkan naskah video, prompt visual, dan caption..." style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:13,borderRadius:10,border:"1px solid #35415c",background:"#0d1426",color:"#fff",fontSize:14}}/>
       <button disabled={brainBusy||!command.trim()} onClick={async()=>{
         setBrainBusy(true);setBrainError("");setBrainResult(null);
         try{
-          const res=await fetch("/api/brain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:command,history:brainHistory})});
+          const res=await fetch("/api/brain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:command,history:brainHistory,provider})});
           const data=await res.json();if(!res.ok)throw new Error(data.error||"Super Brain gagal.");
           setBrainResult(data);setBrainHistory(old=>[...old,{user:command,result:data.result,module:data.module}].slice(-8));setCommand("");
         }catch(e){setBrainError(e instanceof Error?e.message:"Koneksi gagal.");}
@@ -69,7 +72,7 @@ export default function SuperBrain() {
       }} style={{marginTop:12,padding:"13px 18px",border:0,borderRadius:10,background:"#f5bd4f",color:"#211707",fontWeight:800}}>{brainBusy?"Super Brain sedang bekerja...":"Jalankan perintah →"}</button>
       {brainError&&<p style={{color:"#ff9b9b"}}>{brainError}</p>}
       {brainResult&&<article style={{marginTop:16,padding:15,background:"#0d1426",border:"1px solid #35415c",borderRadius:12}}>
-        <div style={{fontSize:12,color:"#f5bd4f"}}>MODUL TERPILIH: {(brainResult.module||[]).join(" · ")}</div>
+        <div style={{fontSize:12,color:"#f5bd4f"}}>AI: {brainResult.provider_used} · {brainResult.model_used}{brainResult.fallback_used?" (cadangan otomatis)":""}</div><div style={{fontSize:12,color:"#f5bd4f",marginTop:5}}>MODUL TERPILIH: {(brainResult.module||[]).join(" · ")}</div>
         <h3 style={{marginBottom:8}}>Hasil kerja</h3><p style={{whiteSpace:"pre-wrap",lineHeight:1.65,color:"#e5e9f2"}}>{brainResult.result}</p>
         <div style={{borderTop:"1px solid #2b3650",paddingTop:10,marginTop:12,fontSize:13,color:"#aab4cc"}}><b>Pemeriksaan:</b> {brainResult.quality_check}</div>
         {brainResult.needs_external_integration&&<p style={{fontSize:13,color:"#f5bd4f"}}>Integrasi eksternal yang masih dibutuhkan: {(brainResult.missing_integrations||[]).join(", ")||"lihat instruksi hasil."}</p>}
