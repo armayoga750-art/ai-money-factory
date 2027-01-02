@@ -112,3 +112,27 @@ textarea{min-height:90px;resize:vertical}
 .bottom-nav a.nav-active{color:#7045d8}
 @media(min-width:700px){.mobile-home{padding:24px 0}.mobile-app{border-radius:28px;box-shadow:0 12px 50px #21143b10;padding:0 28px 30px}.bottom-nav{bottom:0}.welcome-card{padding:32px}.welcome-card h1{font-size:40px}.quick-card{padding:16px}.tool-tile{min-height:72px}}
 @media(max-width:380px){.mobile-app{padding-left:13px;padding-right:13px}.quick-grid{gap:6px}.quick-card{padding:11px 8px}.quick-card b{font-size:10px}.welcome-card h1{font-size:29px}}
+
+/* Clean, minimal app menu */
+.clean-home{min-height:100dvh;background:#f7f7f9;color:#20202a;padding:0 16px 36px}
+.clean-wrap{max-width:620px;margin:0 auto}
+.clean-header{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ececf0}
+.clean-brand{display:flex;align-items:center;gap:9px;font-size:15px}
+.clean-brand span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#7045d8;color:#fff;font-size:17px}
+.settings-link{font-size:11px;color:#6e50b6;text-decoration:none;font-weight:700;background:#f0ebfa;padding:9px 11px;border-radius:9px}
+.clean-intro{padding:35px 2px 25px}
+.clean-intro p{font-size:10px;letter-spacing:1.8px;color:#7958c5;font-weight:800;margin:0 0 10px}
+.clean-intro h1{font-family:'Space Grotesk',sans-serif;font-size:34px;line-height:1.12;letter-spacing:-1px;margin:0 0 9px}
+.clean-intro>span{font-size:12px;color:#85818e}
+.clean-menu h2{font-size:14px;margin:0 0 10px;font-weight:800}
+.clean-list{display:flex;flex-direction:column;gap:7px}
+.clean-item{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 12px;background:#fff;border:1px solid #ededf1;border-radius:13px;text-decoration:none;color:inherit}
+.clean-icon{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:11px;background:#f2eefb;font-size:18px}
+.clean-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.clean-copy b{font-size:12px;font-weight:750}
+.clean-copy small{font-size:10px;color:#898592}
+.clean-arrow{margin-left:auto;color:#aaa5b1;font-size:21px}
+.clean-item:active{background:#f8f5ff}
+.clean-footer{text-align:center;margin-top:25px;font-size:9px;letter-spacing:1.3px;color:#aaa6b0;font-weight:700}
+.clean-footer span{padding:0 5px;color:#7958c5}
+@media(min-width:700px){.clean-home{padding-top:15px}.clean-header{height:68px}.clean-intro{padding-top:44px}.clean-intro h1{font-size:39px}}
