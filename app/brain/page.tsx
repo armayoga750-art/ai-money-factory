@@ -16,9 +16,24 @@ export default function SuperBrain() {
   const waiting=items.filter(x=>x.approval==="Menunggu").length;
   const approved=items.filter(x=>x.approval==="Disetujui").length;
   const modules=[
-    ["Content Studio","Aktif","Membuat 3 konsep video dari topik atau materi."],
-    ["Antrean & Persetujuan","Aktif","Meninjau dan menyetujui konten sebelum dipakai."],
-    ["Video animasi dasar","Aktif","Membuat video WebM sederhana tanpa suara di browser."]
+    ["Konten AI","Aktif","Content Studio sudah dapat membuat 3 konsep video dari topik atau materi."],
+    ["Desain AI","Rencana","Membuat desain, materi visual, poster, dan aset brand."],
+    ["Marketing AI","Rencana","Menyusun strategi pemasaran, kampanye, dan copywriting."],
+    ["Affiliate AI","Rencana","Riset produk, ide promosi, dan naskah konten affiliate."],
+    ["Keuangan AI","Rencana","Membantu pencatatan, analisis biaya, dan laporan usaha."],
+    ["Customer Service AI","Rencana","Menjawab pertanyaan pelanggan dan membantu layanan."],
+    ["Riset AI","Rencana","Mencari, membandingkan, dan merangkum informasi."],
+    ["Developer AI / Pengembang AI","Rencana","Membantu membuat, memeriksa, memperbaiki, dan mengembangkan aplikasi serta kode."],
+    ["Penerjemah AI","Rencana","Menerjemahkan dan menyesuaikan bahasa serta gaya komunikasi."],
+    ["Otomatisasi AI","Rencana","Mengatur alur kerja, jadwal, dan tugas berulang."]
+  ];
+  const core=[
+    ["Manager AI","Pusat kendali","Menerima perintah dan membagi pekerjaan ke modul yang sesuai."],
+    ["Specialist AI","Pelaksana ahli","Menangani tugas sesuai bidang masing-masing."],
+    ["Memory AI","Memori sistem","Menyimpan konteks, hasil, dan koreksi yang diizinkan."],
+    ["Evaluator AI","Pemeriksa kualitas","Menilai hasil dan memberi rekomendasi perbaikan."],
+    ["Business AI","Pengembangan usaha","Menganalisis peluang dan strategi pendapatan."],
+    ["Safety Controller","Pengaman","Meminta persetujuan sebelum tindakan penting."]
   ];
   return <main style={{maxWidth:1050,margin:"auto",padding:"24px 16px 60px",color:"#f4f5fb",fontFamily:"Arial,sans-serif"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
@@ -47,6 +62,15 @@ export default function SuperBrain() {
         </article>)}
       </div>
     </section>
-    <p style={{color:"#78849e",fontSize:12,marginTop:28}}>Catatan: antrean konten tersimpan di browser perangkat. Menu hanya menampilkan fitur yang sudah tersedia; fitur lain akan ditambahkan setelah benar-benar siap digunakan.</p>
+    <section style={{marginTop:28}}>
+      <h2>Inti kecerdasan Super Brain</h2>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:12}}>
+        {core.map(([name,role,desc])=><article key={name} style={{background:"#10182a",border:"1px solid #27324b",borderRadius:14,padding:16}}>
+          <strong>{name}</strong><div style={{color:"#f5bd4f",fontSize:12,marginTop:6}}>{role}</div>
+          <p style={{color:"#aab4cc",fontSize:13,lineHeight:1.5}}>{desc}</p>
+        </article>)}
+      </div>
+    </section>
+    <p style={{color:"#78849e",fontSize:12,marginTop:28}}>Status harus dibaca apa adanya: Konten AI aktif pada kemampuan yang tersedia sekarang. Sembilan modul lainnya dan lapisan inti Super Brain masih perlu dibangun dan dihubungkan; belum diklaim berfungsi. Target biaya operasional tetap maksimal Rp50.000 per bulan.</p>
   </main>;
 }
